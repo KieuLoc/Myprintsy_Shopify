@@ -1,0 +1,25 @@
+{%- comment -%}
+  Shared H:M:S countdown block for Success opt-in (desktop + mobile).
+  Settings: hurry_label (optional).
+{%- endcomment -%}
+<div class="success-opt-in-popup__timer">
+  {%- if section.settings.hurry_label != blank -%}
+    <p class="success-opt-in-popup__hurry">{{ section.settings.hurry_label | escape }}</p>
+  {%- endif -%}
+  <div class="success-opt-in-popup__countdown" data-success-opt-in-countdown aria-live="polite">
+    <div class="success-opt-in-popup__cd-unit">
+      <span class="success-opt-in-popup__cd-num" data-cd-h>00</span>
+      <span class="success-opt-in-popup__cd-label">hours</span>
+    </div>
+    <span class="success-opt-in-popup__cd-sep" aria-hidden="true">:</span>
+    <div class="success-opt-in-popup__cd-unit">
+      <span class="success-opt-in-popup__cd-num" data-cd-m>05</span>
+      <span class="success-opt-in-popup__cd-label">minutes</span>
+    </div>
+    <span class="success-opt-in-popup__cd-sep" aria-hidden="true">:</span>
+    <div class="success-opt-in-popup__cd-unit">
+      <span class="success-opt-in-popup__cd-num" data-cd-s>00</span>
+      <span class="success-opt-in-popup__cd-label">seconds</span>
+    </div>
+  </div>
+</div>

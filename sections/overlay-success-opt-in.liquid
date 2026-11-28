@@ -3,6 +3,7 @@
 
 {%- liquid
   assign success_opt_in_promo_code = section.settings.heading_prefix | append: section.settings.heading_highlight | append: section.settings.heading_suffix | strip
+  assign countdown_minutes = section.settings.countdown_minutes | default: 5
 -%}
 
 <success-opt-in-popup
@@ -10,6 +11,7 @@
   data-section-id="{{ section.id }}"
   data-device-target="desktop"
   data-variant="1"
+  data-countdown-minutes="{{ countdown_minutes }}"
   data-default-link="{{ section.settings.button_link | default: '/checkout' }}"
   {% if success_opt_in_promo_code != blank %}
     data-promo-code="{{ success_opt_in_promo_code | escape }}"
@@ -70,6 +72,8 @@
           {%- if section.settings.subtext != blank -%}
             <div class="success-opt-in-popup__subtext rte">{{ section.settings.subtext }}</div>
           {%- endif -%}
+
+          {% render 'success-opt-in-countdown' %}
 
           {%- if section.settings.button_label != blank -%}
             <button type="button" class="success-opt-in-popup__button button button--primary" data-success-opt-in-cta>
@@ -157,7 +161,23 @@
       "type": "richtext",
       "id": "subtext",
       "label": "Subtext",
-      "default": "<p>Join our email list and get an exclusive discount on your next purchase</p>"
+      "default": "<p>(*) This code can be combined with the current sale.</p>"
+    },
+    {
+      "type": "text",
+      "id": "hurry_label",
+      "label": "Countdown intro",
+      "default": "Hurry! Special offer ends in"
+    },
+    {
+      "type": "range",
+      "id": "countdown_minutes",
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "unit": "min",
+      "label": "Countdown length",
+      "default": 5
     },
     {
       "type": "header",

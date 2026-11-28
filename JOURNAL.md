@@ -1,4 +1,17 @@
-﻿## 2026-11-28 23:43 — LIVE: SOI xmas + SOI2 CR2 size (#183186358588)
+﻿## 2026-11-29 02:28 — LIVE: SOI desktop countdown + WS2 timer (#183186358588)
+
+- SOI desktop H:M:S countdown; Welcome Step2 timer digits trắng kem
+
+## 2026-11-28 23:57 — Welcome Step2 timer trắng (DEV)
+
+- Timer digits/sep/labels: `#fffdf8 !important` trên nền burgundy (mobile + desktop)
+
+## 2026-11-28 23:51 — SOI desktop countdown (DEV)
+
+- Desktop SOI1 (+SOI2 markup): H:M:S countdown giống mobile; settings hurry_label + countdown_minutes
+- Snippet `success-opt-in-countdown.liquid`
+
+## 2026-11-28 23:43 — LIVE: SOI xmas + SOI2 CR2 size (#183186358588)
 
 - SOI1 mobile Christmas center; SOI2 mobile ~2/3 width bottom-left like CR2
 - Desktop SOI1/2 hero reindeer bedding; code centered
@@ -45,6 +58,9 @@
 - Check SOI2 + CR2 GUI pass
 
 ## 2026-11-28 00:34 — Success opt-in gnome + opt-in 2 (DEV)
+
+
+
 
 
 
