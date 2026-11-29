@@ -1,3 +1,9 @@
+## 2026-11-29 16:01 — LIVE: Welcome step1 subtext 1 dòng (#183186358588)
+
+- Mobile subtext: gi?m font + nowrap
+## 2026-11-29 16:00 — Welcome step1 subtext 1 dòng (DEV)
+
+- Mobile subtext: gi?m font + nowrap d? "savings." không r?t dòng
 ## 2026-11-29 15:51 — LIVE: Welcome step1 b? mã (#183186358588)
 
 - Welcome popup desktop+mobile: b? code box step1; step2 v?n MERRY15
