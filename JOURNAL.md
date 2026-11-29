@@ -1,3 +1,15 @@
+## 2026-11-29 16:39 — Footer 15% OFF re-push DEV+LIVE
+
+- Remote van con 10%; push lai footer-group tu theme cwd; verify 15%
+## 2026-11-29 16:21 — Overlay close X half size all (DEV)
+
+- CR1/CR2 + Welcome step2 + SOI mobile: close 1.8rem / icon 0.8rem
+## 2026-11-29 16:13 — Welcome close X half size fix (DEV)
+
+- Re-push + !important; size .svg-wrapper 0.8rem (base was 20px)
+## 2026-11-29 16:11 — Welcome close X half size (DEV)
+
+- Welcome desktop+mobile close: 3.6→1.8rem, svg 1.6→0.8rem
 ## 2026-11-29 16:03 — Footer newsletter 15% OFF (DEV+LIVE)
 
 - footer-group heading: UNLOCK YOUR 10% OFF! → 15% OFF!
