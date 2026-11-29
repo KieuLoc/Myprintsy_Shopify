@@ -104,6 +104,12 @@
               style="--animation-order: {{ forloop.index }};"
             {% endif %}
           >
+            {%- liquid
+              assign card_lazy_load = true
+              if section.settings.collection.handle == 'best-sellers' and forloop.index <= 4
+                assign card_lazy_load = false
+              endif
+            -%}
             {% render 'card-product',
               card_product: product,
               media_aspect_ratio: section.settings.image_ratio,
@@ -115,7 +121,8 @@
               section_id: section.id,
               quick_add: section.settings.quick_add,
               columns_desktop: section.settings.columns_desktop,
-              columns_mobile: section.settings.columns_mobile
+              columns_mobile: section.settings.columns_mobile,
+              lazy_load: card_lazy_load
             %}
           </li>
           {%- assign skip_card_product_styles = true -%}

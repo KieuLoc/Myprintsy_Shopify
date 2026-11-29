@@ -91,6 +91,8 @@
                 class="motion-reduce"
                 {% unless lazy_load == false %}
                   loading="lazy"
+                {% else %}
+                  fetchpriority="high"
                 {% endunless %}
                 width="{{ card_product.featured_media.width }}"
                 height="{{ card_product.featured_media.height }}"

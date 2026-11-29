@@ -1,3 +1,17 @@
+## 2026-11-29 23:16 — LIVE: Homepage BS eager + defer ads (#183186358588)
+
+- Best Sellers 4 anh dau eager + fetchpriority=high
+- theme.liquid: GTM/gtag/TikTok + heavy 3rd-party sau tap/scroll(2.5s) hoac 8s
+## 2026-11-29 23:07 — Homepage BS eager + defer ads (DEV)
+
+- Best Sellers 4 anh dau: lazy_load=false + fetchpriority=high
+- theme.liquid: gate GTM/TikTok/FB/Clarity Brand Agents toi scroll/tap hoac 8s; Klaviyo khong gate
+## 2026-11-29 22:53 — Homepage anh cham (dieu tra, khong sua)
+
+- LIVE iPhone13: load 7.1s, ~205 script, 43 anh 3.5MB, LCP 1.0s (slideshow)
+- Nguyen nhan chinh: ~10MB script ben thu 3 (GTM 2.2MB, TikTok 1.4MB, FB 1.3MB, Klaviyo, azurefd adsagent 25 file)
+- Theme: Best Sellers loading=lazy du gan fold; success-opt-in-gnome-sofa.jpg 147KB tai tren homepage
+- User chon: chua sua
 ## 2026-11-29 17:27 — LIVE: WS2 timer cream + larger (#183186358588)
 
 - Desktop+mobile timer #fffdf8 + font lon hon

@@ -1,7 +1,7 @@
 <!doctype html>
 <html class="js" lang="{{ request.locale.iso_code }}">
   <head>
-    <!-- Tracking stubs early; real GTM / gtag / TikTok load after idle (PDP perf) -->
+    <!-- Defer heavy ad/tracking scripts until scroll/tap or 8s after load (homepage image perf) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -18,7 +18,6 @@
       };
       ttq.load = function (e, n) {
         var r = 'https://analytics.tiktok.com/i18n/pixel/events.js';
-        var o = n && n.partner;
         ttq._i = ttq._i || {};
         ttq._i[e] = [];
         ttq._i[e]._u = r;
@@ -33,42 +32,101 @@
         var f = document.getElementsByTagName('script')[0];
         f.parentNode.insertBefore(s, f);
       };
-      (function deferTracking() {
-        var loaded = false;
-        function loadTracking() {
-          if (loaded) return;
-          loaded = true;
-          var gtagJs = document.createElement('script');
+      (function deferHeavyThirdParty(w, d) {
+        /* ponytail: catches createElement/setAttribute injections (GTM/FB/Clarity Brand Agents/Pinterest). Parser tags in content_for_header may still run — Admin App embeds for Brand Agents if needed. Klaviyo excluded (forms). */
+        var HEAVY = /googletagmanager\.com\/(?:gtm|gtag)|googleadservices|analytics\.tiktok\.com|connect\.facebook\.net|adsagentclientafd|clarity\.ms|s\.pinimg\.com|bat\.bing\.com/i;
+        var queue = [];
+        var unlocked = false;
+        function shouldDefer(src) {
+          return !unlocked && src && HEAVY.test(String(src));
+        }
+        function flush() {
+          if (unlocked) return;
+          unlocked = true;
+          w.__MYPRINTSY_TRACKING_GO = true;
+          var fn;
+          while ((fn = queue.shift())) {
+            try { fn(); } catch (e) {}
+          }
+        }
+        w.__MYPRINTSY_flushTracking = flush;
+        var origCreate = d.createElement.bind(d);
+        d.createElement = function (tagName, options) {
+          var el = origCreate(tagName, options);
+          if (String(tagName).toLowerCase() !== 'script') return el;
+          var rawSetAttribute = el.setAttribute.bind(el);
+          el.setAttribute = function (name, value) {
+            if (String(name).toLowerCase() === 'src' && shouldDefer(value)) {
+              queue.push(function () { rawSetAttribute('src', value); });
+              return;
+            }
+            return rawSetAttribute(name, value);
+          };
+          try {
+            Object.defineProperty(el, 'src', {
+              configurable: true,
+              enumerable: true,
+              get: function () { return el.getAttribute('src'); },
+              set: function (value) {
+                if (shouldDefer(value)) {
+                  queue.push(function () { rawSetAttribute('src', value); });
+                  return;
+                }
+                rawSetAttribute('src', value);
+              }
+            });
+          } catch (e) {}
+          return el;
+        };
+        var trackingLoaded = false;
+        function loadThemeTracking() {
+          if (trackingLoaded) return;
+          trackingLoaded = true;
+          flush();
+          var gtagJs = d.createElement('script');
           gtagJs.async = true;
           gtagJs.src = 'https://www.googletagmanager.com/gtag/js?id=GT-WBZKN448';
-          document.head.appendChild(gtagJs);
+          d.head.appendChild(gtagJs);
           gtag('js', new Date());
           gtag('config', 'GT-WBZKN448');
-          (function (w, d, s, l, id) {
-            w[l] = w[l] || [];
-            w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-            var f = d.getElementsByTagName(s)[0];
-            var j = d.createElement(s);
+          (function (w2, d2, s, l, id) {
+            w2[l] = w2[l] || [];
+            w2[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+            var f = d2.getElementsByTagName(s)[0];
+            var j = d2.createElement(s);
             var dl = l != 'dataLayer' ? '&l=' + l : '';
             j.async = true;
             j.src = 'https://www.googletagmanager.com/gtm.js?id=' + id + dl;
             f.parentNode.insertBefore(j, f);
-          })(window, document, 'script', 'dataLayer', 'GTM-N4CHX6PG');
+          })(w, d, 'script', 'dataLayer', 'GTM-N4CHX6PG');
           ttq.load('D76VEVRC77U5SG8BCHU0');
           ttq.page();
         }
-        function schedule() {
-          if ('requestIdleCallback' in window) {
-            requestIdleCallback(loadTracking, { timeout: 3500 });
-          } else {
-            setTimeout(loadTracking, 2000);
+        function arm() {
+          var fired = false;
+          var armedAt = Date.now();
+          function fire() {
+            if (fired) return;
+            fired = true;
+            loadThemeTracking();
           }
+          function onScroll() {
+            /* ignore layout/preview scroll in the first 2.5s so Best Sellers images win the pipe */
+            if (Date.now() - armedAt < 2500) return;
+            w.removeEventListener('scroll', onScroll);
+            fire();
+          }
+          w.addEventListener('scroll', onScroll, { passive: true });
+          ['pointerdown', 'keydown', 'touchstart'].forEach(function (evt) {
+            w.addEventListener(evt, fire, { once: true, passive: true });
+          });
+          setTimeout(fire, 8000);
         }
-        if (document.readyState === 'complete') schedule();
-        else window.addEventListener('load', schedule);
-      })();
+        if (d.readyState === 'complete') arm();
+        else w.addEventListener('load', arm);
+      })(window, document);
     </script>
-    <!-- End deferred tracking (gtag / GTM / TikTok) -->
+    <!-- End deferred tracking / heavy third-party gate -->
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
