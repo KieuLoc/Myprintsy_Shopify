@@ -1,5 +1,5 @@
 /**
- * Welcome step1 + step2 show promo MERRY15 (welcome only; cart/success untouched).
+ * Welcome step1: no promo code UI. Step2 still MERRY15. Cart codes untouched.
  *   node scripts/check-welcome-promo-merry15.js
  */
 const assert = require('assert');
@@ -32,7 +32,7 @@ const URL = `https://myprintsy-3.myshopify.com/?preview_theme_id=${THEME}`;
 
     welcome?.modal?.classList.add('is-open');
     const step1Code = welcome?.querySelector('.welcome-popup__code')?.textContent?.trim() || '';
-    const step1Attr = welcome?.querySelector('[data-welcome-promo-code]')?.getAttribute('data-welcome-promo-code') || '';
+    const step1Box = Boolean(welcome?.querySelector('.welcome-popup__code-box'));
 
     step2?.modal?.classList.add('is-open');
     const step2Code =
@@ -43,7 +43,7 @@ const URL = `https://myprintsy-3.myshopify.com/?preview_theme_id=${THEME}`;
 
     return {
       step1Code,
-      step1Attr,
+      step1Box,
       step2Code,
       step2Dataset,
       cartFilled: (reminder?.dataset.promoCodeFilled || '').trim(),
@@ -54,13 +54,13 @@ const URL = `https://myprintsy-3.myshopify.com/?preview_theme_id=${THEME}`;
   await browser.close();
   console.log(data);
 
-  assert.strictEqual(data.step1Code, 'MERRY15', `step1 code: ${data.step1Code}`);
-  assert.strictEqual(data.step1Attr, 'MERRY15', `step1 attr: ${data.step1Attr}`);
+  assert.strictEqual(data.step1Code, '', `step1 must hide code, got: ${data.step1Code}`);
+  assert.ok(!data.step1Box, 'step1 code-box still in DOM');
   assert.strictEqual(data.step2Code, 'MERRY15', `step2 code: ${data.step2Code}`);
   assert.strictEqual(data.step2Dataset, 'MERRY15', `step2 dataset: ${data.step2Dataset}`);
   assert.strictEqual(data.cartFilled, 'MERRY25', `cart filled must stay MERRY25, got ${data.cartFilled}`);
   assert.strictEqual(data.cartEmpty, 'XMAS25', `cart empty must stay XMAS25, got ${data.cartEmpty}`);
-  console.log('OK — Welcome step1+step2 MERRY15; cart codes unchanged');
+  console.log('OK — Welcome step1 no code; step2 MERRY15; cart codes unchanged');
 })().catch((e) => {
   console.error('FAIL:', e.message);
   process.exit(1);

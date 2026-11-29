@@ -177,12 +177,6 @@
               <span class="welcome-popup__star-line"></span>
             </div>
 
-            {%- if promo_code != blank -%}
-              <div class="welcome-popup__code-box" data-welcome-promo-code="{{ promo_code | escape }}">
-                <span class="welcome-popup__code">{{ promo_code | escape }}</span>
-              </div>
-            {%- endif -%}
-
             {%- if section.settings.subtext != blank -%}
               {%- assign welcome_subtext = section.settings.subtext
                 | replace: '<br />', ' '
