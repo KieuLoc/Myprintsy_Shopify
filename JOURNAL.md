@@ -1,3 +1,22 @@
+## 2026-11-29 23:50 — SOI desktop right panel mock format (LIVE)
+
+- Khung phai mock: title, dashed MERRY25, disclaimer 1 dong, CTA + dismiss pill 999px
+- Code giu MERRY25
+## 2026-11-29 23:47 — SOI desktop dismiss pill 999px (DEV)
+
+- Root cause: settings buttons_radius=0 → var(--buttons-radius) = 0, fallback không chạy
+- Hardcode border-radius: 999px cho CTA + dismiss
+## 2026-11-29 23:38 — SOI desktop dismiss border-radius khớp CTA (DEV)
+
+- Back to Homepage dùng var(--buttons-radius) giống CHECKOUT NOW (pill)
+## 2026-11-29 23:30 — SOI desktop: disclaimer 1 dòng + dismiss border khớp CTA (DEV)
+
+- Subtext nowrap 1 dòng
+- Back to Homepage: border/size/weight giống CHECKOUT NOW
+## 2026-11-29 23:22 — SOI desktop right panel mock format (DEV)
+
+- Khung phai: title do lon, code box dashed MERRY25, disclaimer italic, CTA solid + dismiss ghost, nut X
+- Giữ MERRY25; bo brand header + star divider
 ## 2026-11-29 23:16 — LIVE: Homepage BS eager + defer ads (#183186358588)
 
 - Best Sellers 4 anh dau eager + fetchpriority=high

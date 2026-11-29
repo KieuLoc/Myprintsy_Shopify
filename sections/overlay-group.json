@@ -325,7 +325,7 @@
         "subtext": "<p>(*) This code can be combined with the current sale.</p>",
         "hurry_label": "Hurry! Special offer ends in",
         "countdown_minutes": 5,
-        "button_label": "Checkout now",
+        "button_label": "CHECKOUT NOW",
         "button_link": "/checkout",
         "dismiss_label": "Back to Homepage"
       }
