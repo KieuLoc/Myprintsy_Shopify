@@ -1,3 +1,9 @@
+## 2026-11-29 17:27 — LIVE: WS2 timer cream + larger (#183186358588)
+
+- Desktop+mobile timer #fffdf8 + font lon hon
+## 2026-11-29 16:56 — WS2 timer cream + larger (DEV)
+
+- Desktop+mobile: timer-box/value/sep/timer #fffdf8 + font to hon (JS flatten HH:MM:SS van an style)
 ## 2026-11-29 16:39 — Footer 15% OFF re-push DEV+LIVE
 
 - Remote van con 10%; push lai footer-group tu theme cwd; verify 15%
