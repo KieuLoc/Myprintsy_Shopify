@@ -1,7 +1,7 @@
 /**
  * Cart reminder → Success opt-in codes:
- *   filled cart → MERRY25
- *   empty cart  → XMAS25
+ *   filled cart → MERRY20
+ *   empty cart  → XMAS20
  *
  *   node scripts/check-cart-reminder-promo-codes.js
  */
@@ -97,26 +97,26 @@ async function openFromCart(page, cartBody) {
   });
   assert.ok(gate.filledAttr, `promo_code_filled attr missing`);
   assert.ok(gate.emptyAttr, `promo_code_empty attr missing`);
-  assert.strictEqual(gate.emptyCode, gate.emptyAttr || 'XMAS25', `empty cart code: ${gate.emptyCode}`);
-  assert.strictEqual(gate.filledCode, gate.filledAttr || 'MERRY25', `filled cart code: ${gate.filledCode}`);
+  assert.strictEqual(gate.emptyCode, gate.emptyAttr || 'XMAS20', `empty cart code: ${gate.emptyCode}`);
+  assert.strictEqual(gate.filledCode, gate.filledAttr || 'MERRY20', `filled cart code: ${gate.filledCode}`);
   assert.strictEqual(gate.emptyOverride, 'TESTEMPTY', `empty override: ${gate.emptyOverride}`);
   assert.strictEqual(gate.filledOverride, 'TESTFILL', `filled override: ${gate.filledOverride}`);
 
   const emptyUi = await openFromCart(page, EMPTY_CART);
   assert.ok(emptyUi.open, 'empty: success opt-in must open');
-  assert.strictEqual(emptyUi.dataset, 'XMAS25', `empty dataset: ${emptyUi.dataset}`);
-  assert.strictEqual(emptyUi.prefix, 'XMAS25', `empty prefix: ${emptyUi.prefix}`);
-  assert.strictEqual(emptyUi.copy, 'XMAS25', `empty copy: ${emptyUi.copy}`);
+  assert.strictEqual(emptyUi.dataset, 'XMAS20', `empty dataset: ${emptyUi.dataset}`);
+  assert.strictEqual(emptyUi.prefix, 'XMAS20', `empty prefix: ${emptyUi.prefix}`);
+  assert.strictEqual(emptyUi.copy, 'XMAS20', `empty copy: ${emptyUi.copy}`);
 
   const filledUi = await openFromCart(page, FILLED_CART);
   assert.ok(filledUi.open, 'filled: success opt-in must open');
-  assert.strictEqual(filledUi.dataset, 'MERRY25', `filled dataset: ${filledUi.dataset}`);
-  assert.strictEqual(filledUi.prefix, 'MERRY25', `filled prefix: ${filledUi.prefix}`);
-  assert.strictEqual(filledUi.copy, 'MERRY25', `filled copy: ${filledUi.copy}`);
+  assert.strictEqual(filledUi.dataset, 'MERRY20', `filled dataset: ${filledUi.dataset}`);
+  assert.strictEqual(filledUi.prefix, 'MERRY20', `filled prefix: ${filledUi.prefix}`);
+  assert.strictEqual(filledUi.copy, 'MERRY20', `filled copy: ${filledUi.copy}`);
 
   await browser.close();
   console.log({ gate, emptyUi, filledUi });
-  console.log('OK — empty→XMAS25, filled→MERRY25 on Success opt-in');
+  console.log('OK — empty→XMAS20, filled→MERRY20 on Success opt-in');
 })().catch((e) => {
   console.error('FAIL:', e.message);
   process.exit(1);

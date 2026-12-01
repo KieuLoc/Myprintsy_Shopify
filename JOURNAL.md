@@ -1,3 +1,17 @@
+## 2026-12-01 21:37 — Promo codes + headings (LIVE)
+
+- Welcome MERRY10 / EXTRA 10% OFF + teaser
+- CR filled MERRY20 / empty XMAS20 / heading+timer 20%
+- SOI default MERRY20
+## 2026-12-01 21:30 — Heading % khớp promo codes (DEV)
+
+- Welcome heading/teaser: 15% → 10% (MERRY10)
+- Cart reminder heading/timer: 25% → 20% (MERRY20/XMAS20)
+## 2026-12-01 21:20 — Promo codes: Welcome MERRY10 / CR MERRY20 / empty XMAS20 (DEV)
+
+- Welcome + WS2: MERRY15 → MERRY10
+- Cart reminder filled: MERRY25 → MERRY20; empty: XMAS25 → XMAS20
+- SOI default heading: MERRY20; JS fallbacks + checks cập nhật
 ## 2026-11-29 23:50 — SOI desktop right panel mock format (LIVE)
 
 - Khung phai mock: title, dashed MERRY25, disclaimer 1 dong, CTA + dismiss pill 999px
