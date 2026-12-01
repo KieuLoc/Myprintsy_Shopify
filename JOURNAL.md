@@ -1,3 +1,17 @@
+## 2026-12-01 22:11 — Preview modal: restore 2 trust ticks (LIVE)
+
+- buildTrust + Full refund / In demand under preview
+- Push LIVE #183186358588 assets/customily-preview-atc.js
+## 2026-12-01 22:08 — Preview modal: restore 2 trust ticks (DEV)
+
+- Re-add buildTrust + inject under preview (Full refund / In demand)
+- CSS trust styles still present
+## 2026-12-01 21:51 — Digital detox: soft wording for “anxiety”
+
+- Đổi “comparison anxiety / social-media envy” sang từ dễ hơn
+## 2026-12-01 21:41 — Digital detox: benefits & harms (EN bullets)
+
+- User hỏi lợi ích / tác hại digital detox; trả lời gạch đầu dòng tiếng Anh
 ## 2026-12-01 21:37 — Promo codes + headings (LIVE)
 
 - Welcome MERRY10 / EXTRA 10% OFF + teaser
