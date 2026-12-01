@@ -1,3 +1,13 @@
+## 2026-12-02 01:12 — LIVE: PDP trust lines under ATC (#183186358588)
+
+- Push snippets/buy-buttons.liquid (Full refund + In demand) — LIVE truoc do thieu markup
+## 2026-12-02 01:10 — Pull LIVE SOI image config
+
+- shopify theme pull #183186358588: overlay-group + SOI sections (tranh ghi de anh editor)
+## 2026-12-02 00:48 — Collection grid: first 4 images eager (DEV)
+
+- main-collection-product-grid: lazy after index>4 (khop homepage BS)
+- Ads defer da global tu theme.liquid
 ## 2026-12-01 22:11 — Preview modal: restore 2 trust ticks (LIVE)
 
 - buildTrust + Full refund / In demand under preview
