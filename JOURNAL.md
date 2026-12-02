@@ -1,3 +1,7 @@
+## 2026-12-02 22:36 — LIVE: Collection first 4 images eager (#183186358588)
+
+- main-collection-product-grid: lazy after index>4 (khop homepage BS)
+- Check DEV da pass: first4 eager+high, 5th lazy
 ## 2026-12-02 01:12 — LIVE: PDP trust lines under ATC (#183186358588)
 
 - Push snippets/buy-buttons.liquid (Full refund + In demand) — LIVE truoc do thieu markup
