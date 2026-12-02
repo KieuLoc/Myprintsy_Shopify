@@ -25,7 +25,7 @@ function classSource() {
   await page.addScriptTag({ content: classSource() });
 
   const frames = await page.evaluate(async () => {
-    document.body.innerHTML = '<a id="cart-notification-button" href="/cart">View Cart &amp; Checkout</a>';
+    document.body.innerHTML = '<a id="cart-notification-view-cart" href="/cart">View cart</a><a id="cart-notification-button" href="/checkout">Checkout</a>';
     const btn = document.getElementById('cart-notification-button');
     const self = Object.create(window.__CartNotification.prototype);
     self.startCheckoutCountdown();
@@ -53,8 +53,8 @@ function classSource() {
     assert.strictEqual(f.off, 'true', `t=${i}s: button must stay aria-disabled while adding`);
   });
   const done = frames[frames.length - 1];
-  assert.strictEqual(done.text, 'View Cart & Checkout', 'reset must restore the label');
-  assert.strictEqual(done.href, '/cart', 'reset must restore the href');
+  assert.strictEqual(done.text, 'Checkout', 'reset must restore the label');
+  assert.strictEqual(done.href, '/checkout', 'reset must restore the href');
   console.log('OK — 5→1 then Loading…, locked until the add resolves');
 })().catch((e) => {
   console.error('FAIL:', e.message);

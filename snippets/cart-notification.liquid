@@ -48,15 +48,19 @@
       <div id="cart-notification-product" class="cart-notification-product"></div>
 
       <div class="cart-notification__links">
-        <button type="button" class="cart-notification__btn cart-notification__btn--continue">
-          Continue Shopping
-        </button>
         <a
           href="{{ routes.cart_url }}"
+          id="cart-notification-view-cart"
+          class="cart-notification__btn cart-notification__btn--view-cart"
+        >
+          View cart
+        </a>
+        <a
+          href="/checkout"
           id="cart-notification-button"
           class="cart-notification__btn cart-notification__btn--checkout"
         >
-          View Cart &amp; Checkout
+          Checkout
         </a>
       </div>
     </div>

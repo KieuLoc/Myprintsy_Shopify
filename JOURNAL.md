@@ -5,6 +5,14 @@
 
 - Welcome MERRY15 + 15%; CR MERRY25/XMAS25 + 25%; SOI MERRY25
 - DEV check đã pass trước push
+## 2026-12-03 00:10 — LIVE: ATC popup View cart + Checkout (#183186358588)
+
+- Bỏ Continue Shopping; View cart→/cart, Checkout→/checkout
+## 2026-12-03 00:05 — ATC popup buttons: View cart + Checkout (DEV ✅)
+
+- Bỏ Continue Shopping; View cart→/cart, Checkout→/checkout
+- Gate cả 2 nút khi đang add; section cart-notification-button = Checkout
+- check-atc-popup-buttons + check-atc-countdown pass
 ## 2026-12-02 23:58 — LIVE: Preview no trust / PDP 2 ticks (#183186358588)
 
 - Preview bỏ hết trust ticks; PDP dưới ATC lại Full refund + In demand

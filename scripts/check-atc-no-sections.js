@@ -71,9 +71,10 @@ function productFormSource() {
               </div>
             </div>
           </div>
-          <a id="cart-notification-button" href="/cart"
-             data-myprintsy-checkout-href="/cart"
-             data-myprintsy-checkout-label="View Cart & Checkout"
+          <a id="cart-notification-view-cart" href="/cart">View cart</a>
+          <a id="cart-notification-button" href="/checkout"
+             data-myprintsy-checkout-href="/checkout"
+             data-myprintsy-checkout-label="Checkout"
              aria-disabled="true">Loading…</a>
         </div>
       </cart-notification>`;
@@ -91,6 +92,8 @@ function productFormSource() {
     self._checkoutHangTimer = null;
     self._cartWatchTimer = null;
     self.getCheckoutButton = window.__CartNotification.prototype.getCheckoutButton;
+    self.getViewCartButton = window.__CartNotification.prototype.getViewCartButton;
+    self.setActionButtonsBusy = window.__CartNotification.prototype.setActionButtonsBusy;
     self.resetCheckoutCountdownButton = window.__CartNotification.prototype.resetCheckoutCountdownButton;
     self.clearCheckoutCountdownTimer = window.__CartNotification.prototype.clearCheckoutCountdownTimer;
     self.clearCheckoutHangTimer = window.__CartNotification.prototype.clearCheckoutHangTimer;
@@ -151,13 +154,13 @@ function productFormSource() {
   console.log(result);
 
   assert.ok(result.optimisticGone, 'optimistic marker must clear after finalize');
-  assert.strictEqual(result.btnText, 'View Cart & Checkout', `button still "${result.btnText}"`);
-  assert.strictEqual(result.btnDisabled, null, 'View Cart must unlock');
-  assert.strictEqual(result.btnHref, '/cart');
+  assert.strictEqual(result.btnText, 'Checkout', `button still "${result.btnText}"`);
+  assert.strictEqual(result.btnDisabled, null, 'Checkout must unlock');
+  assert.strictEqual(result.btnHref, '/checkout');
   assert.strictEqual(result.imgSrc, SERVER_PREVIEW, `preview must upgrade, got ${result.imgSrc}`);
   assert.strictEqual(result.bubble, '7', `cart badge must show /cart.js item_count, got ${result.bubble}`);
   assert.ok(result.plainShopifyKeptCapture, 'plain Shopify CDN featured_image must not replace capture');
-  console.log('OK — /cart/add skips sections; finalize unlocks View Cart + upgrades preview + badge');
+  console.log('OK — /cart/add skips sections; finalize unlocks Checkout + upgrades preview + badge');
 })().catch((e) => {
   console.error('FAIL:', e.message);
   process.exit(1);

@@ -180,9 +180,34 @@ class CartNotification extends HTMLElement {
     return document.getElementById('cart-notification-button');
   }
 
+  getViewCartButton() {
+    return document.getElementById('cart-notification-view-cart');
+  }
+
+  setActionButtonsBusy(isBusy) {
+    const viewCart = this.getViewCartButton();
+    if (!viewCart) return;
+    if (isBusy) {
+      if (!viewCart.dataset.myprintsyViewCartHref) {
+        viewCart.dataset.myprintsyViewCartHref = viewCart.getAttribute('href') || '/cart';
+      }
+      viewCart.removeAttribute('href');
+      viewCart.setAttribute('aria-disabled', 'true');
+      viewCart.style.pointerEvents = 'none';
+      viewCart.style.opacity = '0.75';
+      viewCart.style.cursor = 'wait';
+      return;
+    }
+    viewCart.setAttribute('href', viewCart.dataset.myprintsyViewCartHref || '/cart');
+    viewCart.removeAttribute('aria-disabled');
+    viewCart.style.pointerEvents = '';
+    viewCart.style.opacity = '';
+    viewCart.style.cursor = '';
+  }
+
   /**
    * Count down 5→1 then "Loading…" until /cart/add succeeds (renderContents) or fails.
-   * Hitting 0 never unlocks View Cart.
+   * Hitting 0 never unlocks Checkout / View cart.
    */
   startCheckoutCountdown() {
     const btn = this.getCheckoutButton();
@@ -192,10 +217,10 @@ class CartNotification extends HTMLElement {
     this.clearCheckoutHangTimer();
     this._checkoutGateUntilAdd = true;
     if (!btn.dataset.myprintsyCheckoutLabel) {
-      btn.dataset.myprintsyCheckoutLabel = (btn.textContent || 'View Cart & Checkout').replace(/\s+/g, ' ').trim();
+      btn.dataset.myprintsyCheckoutLabel = (btn.textContent || 'Checkout').replace(/\s+/g, ' ').trim();
     }
     if (!btn.dataset.myprintsyCheckoutHref) {
-      btn.dataset.myprintsyCheckoutHref = btn.getAttribute('href') || '/cart';
+      btn.dataset.myprintsyCheckoutHref = btn.getAttribute('href') || '/checkout';
     }
 
     btn.removeAttribute('href');
@@ -203,6 +228,7 @@ class CartNotification extends HTMLElement {
     btn.style.pointerEvents = 'none';
     btn.style.opacity = '0.75';
     btn.style.cursor = 'wait';
+    this.setActionButtonsBusy(true);
 
     let left = 5;
     const paint = () => {
@@ -308,10 +334,11 @@ class CartNotification extends HTMLElement {
     this.clearCheckoutCountdownTimer();
     this.clearCheckoutHangTimer();
     this.clearCartWatch();
+    this.setActionButtonsBusy(false);
     const btn = this.getCheckoutButton();
     if (!btn) return;
-    const href = btn.dataset.myprintsyCheckoutHref || '/cart';
-    const label = btn.dataset.myprintsyCheckoutLabel || 'View Cart & Checkout';
+    const href = btn.dataset.myprintsyCheckoutHref || '/checkout';
+    const label = btn.dataset.myprintsyCheckoutLabel || 'Checkout';
     btn.setAttribute('href', href);
     btn.textContent = label;
     btn.removeAttribute('aria-disabled');

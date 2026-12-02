@@ -45,7 +45,8 @@ async function run(page, opts) {
                 <div class="cart-notification-product__details"><h3>Accent Mug</h3></div>
               </div>
             </div>
-            <a id="cart-notification-button" href="/cart">View Cart &amp; Checkout</a>
+            <a id="cart-notification-view-cart" href="/cart">View cart</a>
+            <a id="cart-notification-button" href="/checkout">Checkout</a>
           </div>
           <div data-cart-notification-overlay hidden></div>
         </div>`;

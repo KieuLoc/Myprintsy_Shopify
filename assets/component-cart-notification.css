@@ -274,13 +274,13 @@ body.cart-notification-open .myprintsy-customily-preview-atc.is-loading {
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.cart-notification__btn--continue {
+.cart-notification__btn--view-cart {
   background: #fff;
   border: 1.5px solid #1a3a6b;
   color: #1a3a6b;
 }
 
-.cart-notification__btn--continue:hover {
+.cart-notification__btn--view-cart:hover {
   background: #f3f6fb;
 }
 
