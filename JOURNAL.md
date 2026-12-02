@@ -1,3 +1,6 @@
+## 2026-12-03 01:36 — GitHub: announcement bar `783b65b`
+
+- https://github.com/KieuLoc/Myprintsy_Shopify.git main
 ## 2026-12-03 01:35 — LIVE: announcement đỏ + BFCM + bỏ sticky đè header (#183186358588)
 
 - Nền `#c60c30`; BFCM vàng underline; gỡ sticky z-index 100 đè logo/search
