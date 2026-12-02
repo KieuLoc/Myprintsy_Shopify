@@ -2413,8 +2413,8 @@ if (!customElements.get('cart-reminder-popup')) {
 
     /** Theme settings: promo_code_filled / promo_code_empty (Success opt-in). */
     getCartReminderPromoCode() {
-      const filled = (this.dataset.promoCodeFilled || 'MERRY20').trim() || 'MERRY20';
-      const empty = (this.dataset.promoCodeEmpty || 'XMAS20').trim() || 'XMAS20';
+      const filled = (this.dataset.promoCodeFilled || 'MERRY25').trim() || 'MERRY25';
+      const empty = (this.dataset.promoCodeEmpty || 'XMAS25').trim() || 'XMAS25';
       return Number(this.cartCount || 0) > 0 ? filled : empty;
     }
 

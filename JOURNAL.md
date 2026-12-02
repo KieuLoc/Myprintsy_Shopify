@@ -1,3 +1,14 @@
+## 2026-12-02 22:47 — LIVE: revert promo MERRY15/MERRY25/XMAS25 (#183186358588)
+
+- Welcome MERRY15 + 15%; CR MERRY25/XMAS25 + 25%; SOI MERRY25
+- DEV check đã pass trước push
+## 2026-12-02 22:45 — Revert promo codes (DEV ✅)
+
+- Welcome MERRY15 + 15%; CR filled MERRY25 / empty XMAS25 + 25%; SOI MERRY25
+- Check pass: step2 MERRY15; empty→XMAS25 / filled→MERRY25 (override TESTEMPTY/TESTFILL ok)
+## 2026-12-02 22:37 — GitHub: collection eager sync origin/main
+
+- Push `b76e909` → https://github.com/KieuLoc/Myprintsy_Shopify.git
 ## 2026-12-02 22:36 — LIVE: Collection first 4 images eager (#183186358588)
 
 - main-collection-product-grid: lazy after index>4 (khop homepage BS)

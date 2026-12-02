@@ -41,8 +41,8 @@
   data-once-per-session="{% if section.settings.once_per_session %}true{% else %}false{% endif %}"
   data-max-cart-items="{{ section.settings.max_cart_items }}"
   data-countdown-minutes="{{ section.settings.countdown_minutes }}"
-  data-promo-code-filled="{{ section.settings.promo_code_filled | default: 'MERRY20' | escape }}"
-  data-promo-code-empty="{{ section.settings.promo_code_empty | default: 'XMAS20' | escape }}"
+  data-promo-code-filled="{{ section.settings.promo_code_filled | default: 'MERRY25' | escape }}"
+  data-promo-code-empty="{{ section.settings.promo_code_empty | default: 'XMAS25' | escape }}"
 >
   <div
     class="cart-reminder-popup cart-reminder-popup--v2 cart-reminder-popup--desktop{% if request.design_mode %} is-open{% endif %}"
@@ -313,7 +313,7 @@
       "type": "text",
       "id": "timer_label",
       "label": "Promo banner title",
-      "default": "20% off for your cart"
+      "default": "25% off for your cart"
     },
     {
       "type": "text",
@@ -394,13 +394,13 @@
       "type": "text",
       "id": "promo_code_filled",
       "label": "Promo code (cart has items)",
-      "default": "MERRY20"
+      "default": "MERRY25"
     },
     {
       "type": "text",
       "id": "promo_code_empty",
       "label": "Promo code (empty cart)",
-      "default": "XMAS20"
+      "default": "XMAS25"
     },
     {
       "type": "text",

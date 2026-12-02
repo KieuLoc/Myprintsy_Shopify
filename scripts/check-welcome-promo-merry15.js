@@ -1,5 +1,5 @@
 /**
- * Welcome step1: no promo code UI. Step2 MERRY10. Cart: filled MERRY20 / empty XMAS20.
+ * Welcome step1: no promo code UI. Step2 MERRY15. Cart: filled MERRY25 / empty XMAS25.
  *   node scripts/check-welcome-promo-merry15.js
  */
 const assert = require('assert');
@@ -56,11 +56,11 @@ const URL = `https://myprintsy-3.myshopify.com/?preview_theme_id=${THEME}`;
 
   assert.strictEqual(data.step1Code, '', `step1 must hide code, got: ${data.step1Code}`);
   assert.ok(!data.step1Box, 'step1 code-box still in DOM');
-  assert.strictEqual(data.step2Code, 'MERRY10', `step2 code: ${data.step2Code}`);
-  assert.strictEqual(data.step2Dataset, 'MERRY10', `step2 dataset: ${data.step2Dataset}`);
-  assert.strictEqual(data.cartFilled, 'MERRY20', `cart filled must be MERRY20, got ${data.cartFilled}`);
-  assert.strictEqual(data.cartEmpty, 'XMAS20', `cart empty must be XMAS20, got ${data.cartEmpty}`);
-  console.log('OK — Welcome step1 no code; step2 MERRY10; cart filled MERRY20 / empty XMAS20');
+  assert.strictEqual(data.step2Code, 'MERRY15', `step2 code: ${data.step2Code}`);
+  assert.strictEqual(data.step2Dataset, 'MERRY15', `step2 dataset: ${data.step2Dataset}`);
+  assert.strictEqual(data.cartFilled, 'MERRY25', `cart filled must be MERRY25, got ${data.cartFilled}`);
+  assert.strictEqual(data.cartEmpty, 'XMAS25', `cart empty must be XMAS25, got ${data.cartEmpty}`);
+  console.log('OK — Welcome step1 no code; step2 MERRY15; cart filled MERRY25 / empty XMAS25');
 })().catch((e) => {
   console.error('FAIL:', e.message);
   process.exit(1);
