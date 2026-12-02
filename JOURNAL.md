@@ -5,9 +5,23 @@
 
 - Welcome MERRY15 + 15%; CR MERRY25/XMAS25 + 25%; SOI MERRY25
 - DEV check đã pass trước push
+## 2026-12-02 23:52 — LIVE: cart remove confirm popup (#183186358588)
+
+- cart-preview-modal.js + component-cart-macorner.css: hỏi trước khi xoá + title 1 dòng
+- Check DEV đã pass trước push
+## 2026-12-02 23:49 — Cart remove modal: title 1 dòng (DEV)
+
+- .cart-remove-modal__title white-space:nowrap; dialog rộng hơn 42rem
+## 2026-12-02 23:50 — Cart page: confirm popup trước khi remove (DEV ✅)
+
+- cart-preview-modal.js: capture click `cart-items cart-remove-button` → popup "Are you sure…" + ảnh SP + Remove/Keep; Remove → updateQuantity(index, 0)
+- component-cart-macorner.css: style .cart-remove-modal theo mock (X tròn góc, nút pill tối / viền)
+- Drawer không đổi (chỉ `cart-items`, file chỉ load ở /cart)
+- scripts/check-cart-remove-confirm.js: code cũ FAIL (không có popup); mới: mở 103ms, Keep/X/overlay/Esc không xoá, Remove → updateQuantity(7,0)
 ## 2026-12-02 23:21 — LIVE: remove In demand trust line (#183186358588)
 
 - buy-buttons + customily-preview-atc: chỉ còn Full refund dưới ATC / Preview
+- GitHub `3762b76` → https://github.com/KieuLoc/Myprintsy_Shopify.git
 ## 2026-12-02 23:16 — Remove “In demand” trust line (DEV)
 
 - PDP buy-buttons + Preview buildTrust: bỏ dòng người mua (giữ Full refund)
