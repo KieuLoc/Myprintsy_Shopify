@@ -192,19 +192,31 @@
       });
   }
 
-  function buildTrust() {
-    const trust = document.createElement('div');
-    trust.className = 'myprintsy-customily-preview-trust';
-    trust.setAttribute(TRUST_ATTR, '');
-    trust.innerHTML =
-      '<p class="myprintsy-customily-preview-trust__line">' +
-      '<span class="myprintsy-customily-preview-trust__check" aria-hidden="true">' +
-      '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">' +
-      '<circle cx="12" cy="12" r="10" fill="#2f6fed"/>' +
-      '<path d="M7.5 12.2 10.4 15l6.1-6.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '</svg></span>' +
-      '<span>Full refund for faulty production. No question asked</span></p>';
-    return trust;
+  let cachedBuyersCount = null;
+
+  function getBuyersCount() {
+    if (cachedBuyersCount != null) return cachedBuyersCount;
+
+    const existing = document.querySelector('[data-myprintsy-trust-buyers][data-filled="1"]');
+    if (existing) {
+      const parsed = parseInt(String(existing.textContent || '').trim(), 10);
+      if (!Number.isNaN(parsed) && parsed >= 20 && parsed <= 200) {
+        cachedBuyersCount = parsed;
+        return cachedBuyersCount;
+      }
+    }
+
+    cachedBuyersCount = Math.floor(Math.random() * (200 - 20 + 1)) + 20;
+    return cachedBuyersCount;
+  }
+
+  function fillPdpTrustBuyers() {
+    const buyers = String(getBuyersCount());
+    document.querySelectorAll('[data-myprintsy-trust-buyers]').forEach(function (el) {
+      if (el.getAttribute('data-filled') === '1' && String(el.textContent) === buyers) return;
+      el.textContent = buyers;
+      el.setAttribute('data-filled', '1');
+    });
   }
 
   function setPreviewAtcLoading(button, isLoading) {
@@ -444,6 +456,10 @@
       host.appendChild(buildCornerClose(modal));
     }
 
+    host.querySelectorAll('[' + TRUST_ATTR + '], .myprintsy-customily-preview-trust').forEach(function (el) {
+      el.remove();
+    });
+
     if (host.querySelector('[' + ACTIONS_ATTR + ']')) {
       upgradeModalPreviewImage(host);
       return;
@@ -452,17 +468,11 @@
     if (!host.querySelector('[' + HEADER_ATTR + ']')) {
       insertBeforePreview(host, buildHeader());
     }
-    if (!host.querySelector('[' + TRUST_ATTR + ']')) {
-      insertAfterPreview(host, buildTrust());
-    }
-    const trust = host.querySelector('[' + TRUST_ATTR + ']');
-    const actions = buildActions(modal);
-    if (trust && trust.parentNode) {
-      if (trust.nextSibling) trust.parentNode.insertBefore(actions, trust.nextSibling);
-      else trust.parentNode.appendChild(actions);
-    } else {
-      insertAfterPreview(host, actions);
-    }
+    // No trust ticks in Preview — PDP under ATC keeps them.
+    host.querySelectorAll('[' + TRUST_ATTR + '], .myprintsy-customily-preview-trust').forEach(function (el) {
+      el.remove();
+    });
+    insertAfterPreview(host, buildActions(modal));
     upgradeModalPreviewImage(host);
   }
 
@@ -885,6 +895,7 @@
   }
 
   function startLabelWatch() {
+    fillPdpTrustBuyers();
     rewritePdpButtonLabels();
     ensurePersonalizedOptionsTitle();
     ensureQuantityAbovePreview();
@@ -938,6 +949,7 @@
     startLabelWatch();
   }
   window.addEventListener('load', function () {
+    fillPdpTrustBuyers();
     rewritePdpButtonLabels();
     scheduleLabelRewrite();
     window.setTimeout(function () {

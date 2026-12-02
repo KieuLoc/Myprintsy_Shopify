@@ -5,10 +5,18 @@
 
 - Welcome MERRY15 + 15%; CR MERRY25/XMAS25 + 25%; SOI MERRY25
 - DEV check đã pass trước push
+## 2026-12-02 23:58 — LIVE: Preview no trust / PDP 2 ticks (#183186358588)
+
+- Preview bỏ hết trust ticks; PDP dưới ATC lại Full refund + In demand
+## 2026-12-02 23:56 — Trust: Preview bỏ hết / PDP restore 2 dòng (DEV)
+
+- Preview: không inject buildTrust; strip trust cũ nếu còn
+- PDP buy-buttons: restore Full refund + In demand; fillPdpTrustBuyers trở lại
 ## 2026-12-02 23:52 — LIVE: cart remove confirm popup (#183186358588)
 
 - cart-preview-modal.js + component-cart-macorner.css: hỏi trước khi xoá + title 1 dòng
 - Check DEV đã pass trước push
+- GitHub `19ae76f` → https://github.com/KieuLoc/Myprintsy_Shopify.git
 ## 2026-12-02 23:49 — Cart remove modal: title 1 dòng (DEV)
 
 - .cart-remove-modal__title white-space:nowrap; dialog rộng hơn 42rem
