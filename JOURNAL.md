@@ -5,11 +5,19 @@
 
 - Welcome MERRY15 + 15%; CR MERRY25/XMAS25 + 25%; SOI MERRY25
 - DEV check đã pass trước push
+## 2026-12-02 23:21 — LIVE: remove In demand trust line (#183186358588)
+
+- buy-buttons + customily-preview-atc: chỉ còn Full refund dưới ATC / Preview
+## 2026-12-02 23:16 — Remove “In demand” trust line (DEV)
+
+- PDP buy-buttons + Preview buildTrust: bỏ dòng người mua (giữ Full refund)
+- Xóa getBuyersCount / fillPdpTrustBuyers (dead)
 ## 2026-12-02 23:00 — LIVE: CR↔SOI pairing + SOI2 desktop X (#183186358588)
 
 - overlay-cart-reminder-popup.js: klaviyoForms chỉ complete khi CR đang mở (CR1→SOI1, CR2→SOI2)
 - overlay-success-opt-in-2.liquid: thêm nút X (size/CSS giữ nguyên như SOI1)
 - Check DEV đã pass trước push
+- GitHub `e57ec46` → https://github.com/KieuLoc/Myprintsy_Shopify.git
 ## 2026-12-02 22:58 — SOI2 desktop: thêm nút X (DEV)
 
 - overlay-success-opt-in-2.liquid thiếu button close → thêm giống SOI1 (dùng CSS sẵn có, size giữ nguyên 1.8rem)

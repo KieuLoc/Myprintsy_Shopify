@@ -192,27 +192,7 @@
       });
   }
 
-  let cachedBuyersCount = null;
-
-  function getBuyersCount() {
-    if (cachedBuyersCount != null) return cachedBuyersCount;
-
-    // Prefer number already shown on PDP trust line.
-    const existing = document.querySelector('[data-myprintsy-trust-buyers][data-filled="1"]');
-    if (existing) {
-      const parsed = parseInt(String(existing.textContent || '').trim(), 10);
-      if (!Number.isNaN(parsed) && parsed >= 20 && parsed <= 200) {
-        cachedBuyersCount = parsed;
-        return cachedBuyersCount;
-      }
-    }
-
-    cachedBuyersCount = Math.floor(Math.random() * (200 - 20 + 1)) + 20;
-    return cachedBuyersCount;
-  }
-
   function buildTrust() {
-    const buyers = getBuyersCount();
     const trust = document.createElement('div');
     trust.className = 'myprintsy-customily-preview-trust';
     trust.setAttribute(TRUST_ATTR, '');
@@ -223,27 +203,8 @@
       '<circle cx="12" cy="12" r="10" fill="#2f6fed"/>' +
       '<path d="M7.5 12.2 10.4 15l6.1-6.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</svg></span>' +
-      '<span>Full refund for faulty production. No question asked</span></p>' +
-      '<p class="myprintsy-customily-preview-trust__line">' +
-      '<span class="myprintsy-customily-preview-trust__check" aria-hidden="true">' +
-      '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none">' +
-      '<circle cx="12" cy="12" r="10" fill="#2f6fed"/>' +
-      '<path d="M7.5 12.2 10.4 15l6.1-6.2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '</svg></span>' +
-      '<span>In demand. ' +
-      buyers +
-      ' people bought this in the last 24 hours.</span></p>';
+      '<span>Full refund for faulty production. No question asked</span></p>';
     return trust;
-  }
-
-  function fillPdpTrustBuyers() {
-    const buyers = String(getBuyersCount());
-    document.querySelectorAll('[data-myprintsy-trust-buyers]').forEach(function (el) {
-      // Avoid MutationObserver feedback (characterData) — only write when needed.
-      if (el.getAttribute('data-filled') === '1' && String(el.textContent) === buyers) return;
-      el.textContent = buyers;
-      el.setAttribute('data-filled', '1');
-    });
   }
 
   function setPreviewAtcLoading(button, isLoading) {
@@ -924,7 +885,6 @@
   }
 
   function startLabelWatch() {
-    fillPdpTrustBuyers();
     rewritePdpButtonLabels();
     ensurePersonalizedOptionsTitle();
     ensureQuantityAbovePreview();
@@ -978,7 +938,6 @@
     startLabelWatch();
   }
   window.addEventListener('load', function () {
-    fillPdpTrustBuyers();
     rewritePdpButtonLabels();
     scheduleLabelRewrite();
     window.setTimeout(function () {
