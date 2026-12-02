@@ -2255,6 +2255,13 @@ input[type='checkbox'] {
   min-height: 3.8rem;
 }
 
+.announcement-bar__code {
+  color: #ffd400;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .announcement-bar-slider--fade-in-next .announcement-bar__message,
 .announcement-bar-slider--fade-in-previous .announcement-bar__message,
 .announcement-bar-slider--fade-out-next .announcement-bar__message,

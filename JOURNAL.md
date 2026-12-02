@@ -1,3 +1,14 @@
+## 2026-12-03 01:35 — LIVE: announcement đỏ + BFCM + bỏ sticky đè header (#183186358588)
+
+- Nền `#c60c30`; BFCM vàng underline; gỡ sticky z-index 100 đè logo/search
+## 2026-12-03 01:32 — Fix: bỏ sticky announcement đè logo/search
+
+- Gỡ `position:sticky; z-index:100` trên announcement (header Dawn sticky vẫn giữ)
+## 2026-12-03 01:30 — Announcement bar: đỏ + BFCM vàng gạch chân (GUI)
+
+- Pull LIVE: text “Free Shipping… Use code BFCM…”
+- Nền `#c60c30` qua header-group custom_css; wrap `BFCM` vàng + underline
+- DEV pushed; ảnh mẫu còn countdown + Copy → chờ OK logic
 ## 2026-12-03 00:14 — GitHub: CR email viền gold `f82c87f`
 
 - https://github.com/KieuLoc/Myprintsy_Shopify.git main

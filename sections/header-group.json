@@ -14,16 +14,20 @@
     "announcement_bar_F4xnr3": {
       "type": "announcement-bar",
       "blocks": {
-        "announcement_QadGBX": {
+        "announcement_CqRyrX": {
           "type": "announcement",
           "settings": {
-            "text": "🚚 Free Shipping For Orders From $59",
+            "text": "Free Shipping For All Orders                                          🎁Use code BFCM for this Cyber Week Sale",
             "link": ""
           }
         }
       },
       "block_order": [
-        "announcement_QadGBX"
+        "announcement_CqRyrX"
+      ],
+      "custom_css": [
+        ".utility-bar {background: #c60c30 !important;}",
+        ".announcement-bar__code {color: #ffd400; font-weight: 700; text-decoration: underline; text-underline-offset: 0.15em;}"
       ],
       "name": "t:sections.announcement-bar.presets.name",
       "settings": {
