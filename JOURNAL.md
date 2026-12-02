@@ -1,3 +1,6 @@
+## 2026-12-03 00:14 — GitHub: CR email viền gold `f82c87f`
+
+- https://github.com/KieuLoc/Myprintsy_Shopify.git main
 ## 2026-12-03 00:13 — LIVE: CR email viền gold (#183186358588)
 
 - Mobile CR email + Klaviyo embed: `1px solid var(--cart-reminder-gold)`
