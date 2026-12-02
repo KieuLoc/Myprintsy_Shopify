@@ -1,3 +1,12 @@
+## 2026-12-03 00:13 — LIVE: CR email viền gold (#183186358588)
+
+- Mobile CR email + Klaviyo embed: `1px solid var(--cart-reminder-gold)`
+## 2026-12-03 00:12 — CR email input: viền gold nhẹ (GUI)
+
+- Mobile CR: email + Klaviyo embed input `1px solid var(--cart-reminder-gold)` thay vì border 0
+## 2026-12-03 00:11 — GitHub: ATC View cart + Checkout `40db373`
+
+- https://github.com/KieuLoc/Myprintsy_Shopify.git main
 ## 2026-12-02 22:48 — GitHub: promo revert `97d25f1`
 
 - https://github.com/KieuLoc/Myprintsy_Shopify.git main

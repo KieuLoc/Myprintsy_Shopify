@@ -249,10 +249,12 @@ cart-reminder-popup {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3.6rem;
-  height: 3.6rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  min-width: 1.8rem;
+  min-height: 1.8rem;
   padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 50%;
   background: rgba(17, 17, 17, 0.78);
   color: #fff;
@@ -267,9 +269,10 @@ cart-reminder-popup {
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.34);
 }
 
+.cart-reminder-popup--mobile .cart-reminder-popup__close .svg-wrapper,
 .cart-reminder-popup--mobile .cart-reminder-popup__close svg {
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 0.8rem;
+  height: 0.8rem;
 }
 
 .cart-reminder-popup--mobile .cart-reminder-popup__items {
@@ -524,7 +527,7 @@ cart-reminder-popup {
   background: #fff !important;
   background-color: #fff !important;
   color: #111111 !important;
-  border: 0 !important;
+  border: 1px solid var(--cart-reminder-gold) !important;
   border-radius: 0 !important;
 }
 
@@ -727,7 +730,7 @@ cart-reminder-popup {
 }
 
 .cart-reminder-popup--mobile:not(.welcome-popup) .cart-reminder-popup__email-input {
-  border: 0;
+  border: 1px solid var(--cart-reminder-gold);
   background: #fff;
   color: #111111;
 }
