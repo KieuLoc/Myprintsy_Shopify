@@ -231,6 +231,8 @@ if (!customElements.get('cart-reminder-popup')) {
       CartReminderPopup.instances.forEach((instance) => {
         const formId = (instance.dataset.klaviyoFormId || '').trim();
         if (!formId || submittedFormId !== formId) return;
+        // CR1 and CR2 share form IDs — only the open reminder owns this submit.
+        if (!instance.modal?.classList.contains('is-open')) return;
 
         instance.completeKlaviyoSubmit(formId, 'klaviyoForms-event');
       });

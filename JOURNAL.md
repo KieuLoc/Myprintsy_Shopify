@@ -1,7 +1,24 @@
+## 2026-12-02 22:48 — GitHub: promo revert `97d25f1`
+
+- https://github.com/KieuLoc/Myprintsy_Shopify.git main
 ## 2026-12-02 22:47 — LIVE: revert promo MERRY15/MERRY25/XMAS25 (#183186358588)
 
 - Welcome MERRY15 + 15%; CR MERRY25/XMAS25 + 25%; SOI MERRY25
 - DEV check đã pass trước push
+## 2026-12-02 23:00 — LIVE: CR↔SOI pairing + SOI2 desktop X (#183186358588)
+
+- overlay-cart-reminder-popup.js: klaviyoForms chỉ complete khi CR đang mở (CR1→SOI1, CR2→SOI2)
+- overlay-success-opt-in-2.liquid: thêm nút X (size/CSS giữ nguyên như SOI1)
+- Check DEV đã pass trước push
+## 2026-12-02 22:58 — SOI2 desktop: thêm nút X (DEV)
+
+- overlay-success-opt-in-2.liquid thiếu button close → thêm giống SOI1 (dùng CSS sẵn có, size giữ nguyên 1.8rem)
+- CSS overlay-success-opt-in.css: đã revert về y LIVE (user không muốn đổi size/màu)
+## 2026-12-02 22:55 — Fix: CR1→SOI1, CR2→SOI2 (DEV ✅)
+
+- Lỗi: klaviyoForms event gọi completeKlaviyoSubmit trên mọi CR trùng form ID (YaAhN2) kể cả đang đóng → mở 2 SOI
+- handleKlaviyoFormSubmit: chỉ CR đang mở (giống onsite-subscribe/watchdog)
+- scripts/check-cr-soi-pairing.js: code cũ FAIL [1,2]; code mới CR2→[2], CR1→[1], không CR→[]
 ## 2026-12-02 22:45 — Revert promo codes (DEV ✅)
 
 - Welcome MERRY15 + 15%; CR filled MERRY25 / empty XMAS25 + 25%; SOI MERRY25

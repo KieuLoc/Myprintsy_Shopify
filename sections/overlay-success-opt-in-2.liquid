@@ -30,6 +30,16 @@
       aria-label="{{ section.settings.heading_prefix | escape }}{{ section.settings.heading_highlight | escape }}"
       style="--success-opt-in-width: {{ section.settings.layout_width }}px;"
     >
+      <button
+        type="button"
+        class="success-opt-in-popup__close"
+        aria-label="{{ 'accessibility.close' | t }}"
+      >
+        <span class="svg-wrapper" aria-hidden="true">
+          {{- 'icon-close.svg' | inline_asset_content -}}
+        </span>
+      </button>
+
       <header class="success-opt-in-popup__brand">
         <div class="success-opt-in-popup__brand-inner">
           {%- if settings.logo != blank -%}
