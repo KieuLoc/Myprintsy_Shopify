@@ -117,19 +117,14 @@
 
       <div class="cart-reminder-popup__body">
         <div class="cart-reminder-popup__media">
-          {%- if desktop_image != blank -%}
-            {% render 'overlay-defer-image',
-              image: desktop_image,
-              alt: welcome_media_alt,
-              max_width: 1200,
-              widths: '550,750,900,1100,1200',
-              sizes: '50vw'
-            %}
-          {%- else -%}
-            <div class="cart-reminder-popup__media-placeholder">
-              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
-            </div>
-          {%- endif -%}
+          <img
+            alt="{{ welcome_media_alt | escape }}"
+            width="771"
+            height="1024"
+            decoding="async"
+            data-myprintsy-defer-src="{{ 'welcome-popup-left.jpg' | asset_url }}"
+            data-myprintsy-defer-sizes="42vw"
+          >
         </div>
 
         <div

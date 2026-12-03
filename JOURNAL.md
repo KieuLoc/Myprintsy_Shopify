@@ -1,3 +1,18 @@
+## 2026-12-03 22:25 — LIVE: Welcome desktop ảnh mới + layout sạch (#183186358588)
+
+- welcome-popup-left.jpg 771×1024; cột trái aspect; bỏ hoa quả; popup nhỏ hơn
+## 2026-12-03 21:55 — Welcome desktop: Left image → welcome-popup-left.jpg
+
+- Asset 771×1024; liquid dùng asset; CSS aspect-ratio 771/1024
+## 2026-12-03 21:40 — Welcome desktop: nhỏ lại + bỏ hoa quả nền
+
+- Width ~720; bỏ content-bg hoa/quả; panel kem sạch; nút chữ nhật; font giữ
+## 2026-12-03 21:35 — Welcome desktop: cột trái bé theo tỉ lệ ảnh
+
+- Grid `auto 1fr` + media `aspect-ratio: 461/650` (file Left image hiện tại)
+## 2026-12-03 21:08 — Welcome desktop: ảnh trái fit hết (contain)
+
+- Media absolute inset + `object-fit: contain !important` — hết crop 2 bên
 ## 2026-12-03 01:36 — GitHub: announcement bar `783b65b`
 
 - https://github.com/KieuLoc/Myprintsy_Shopify.git main
