@@ -170,6 +170,28 @@
   </div>
 </div>
 
+<script>
+  (function () {
+    var section =
+      (document.currentScript && document.currentScript.closest('.announcement-bar-section')) ||
+      document.querySelector('.announcement-bar-section');
+    if (!section) return;
+
+    function setAnnouncementHeight() {
+      document.documentElement.style.setProperty(
+        '--announcement-height',
+        section.offsetHeight + 'px'
+      );
+    }
+
+    setAnnouncementHeight();
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(setAnnouncementHeight).observe(section);
+    }
+    window.addEventListener('resize', setAnnouncementHeight);
+  })();
+</script>
+
 {% schema %}
 {
   "name": "t:sections.announcement-bar.name",

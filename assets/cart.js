@@ -216,6 +216,8 @@ class CartItems extends HTMLElement {
           const html = new DOMParser().parseFromString(responseText, 'text/html');
           const sourceQty = html.querySelector('cart-items');
           this.innerHTML = sourceQty.innerHTML;
+          const countEl = this.querySelector('[data-cart-title-count]');
+          if (countEl) CartItems.syncCartTitleCount(countEl.textContent);
         })
         .catch((e) => {
           console.error(e);
@@ -365,6 +367,15 @@ class CartItems extends HTMLElement {
     });
   }
 
+  static syncCartTitleCount(itemCount) {
+    const count = Number(itemCount);
+    if (!Number.isFinite(count)) return;
+
+    document.querySelectorAll('[data-cart-title-count]').forEach((element) => {
+      element.textContent = String(count);
+    });
+  }
+
   static syncCartLinePrices(items) {
     if (!Array.isArray(items) || !items.length) return;
 
@@ -376,14 +387,10 @@ class CartItems extends HTMLElement {
       if (!row || row.getAttribute('data-addon-gift-box') === 'true') return;
 
       const formattedFinal = CartItems.formatMoney(item.final_line_price);
-      const formattedOriginal = CartItems.formatMoney(item.original_line_price);
 
+      // Keep Liquid <s> (compare_at vs original by cart size). Only refresh pay price.
       row.querySelectorAll('[data-hulkapps-line-price]').forEach((element) => {
-        if (element.tagName === 'S') {
-          element.textContent = formattedOriginal;
-          return;
-        }
-
+        if (element.tagName === 'S') return;
         element.textContent = formattedFinal;
       });
     });
@@ -514,6 +521,8 @@ class CartItems extends HTMLElement {
             section.selector
           );
         });
+
+        CartItems.syncCartTitleCount(parsedState.item_count);
 
         this.appliedQuantityByLine.clear();
         parsedState.items.forEach((item, index) => {

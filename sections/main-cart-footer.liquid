@@ -61,9 +61,61 @@
                   {%- endif -%}
                 </div>
 
-                <div class="totals">
-                  <h2 class="totals__total">{{ section.settings.subtotal_label | default: 'Subtotal' }}</h2>
-                  <p data-hulkapps-cart-total class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
+                {%- comment -%}
+                  1 SP (bỏ gift): Total gạch = compare_at khi cao hơn.
+                  ≥2 SP: Total gạch = original_line (giá trước volume %), khớp line item.
+                {%- endcomment -%}
+                {%- liquid
+                  assign cart_product_units = 0
+                  for item in cart.items
+                    assign is_gift = false
+                    if item.properties != blank and item.properties._addon_gift_box != blank
+                      assign is_gift = true
+                    endif
+                    if is_gift == false
+                      assign cart_product_units = cart_product_units | plus: item.quantity
+                    endif
+                  endfor
+
+                  assign cart_original_total = 0
+                  for item in cart.items
+                    assign line_was = item.original_line_price
+                    assign is_gift = false
+                    if item.properties != blank and item.properties._addon_gift_box != blank
+                      assign is_gift = true
+                    endif
+                    if is_gift == false and cart_product_units < 2
+                      assign line_compare = item.variant.compare_at_price | default: 0 | times: item.quantity
+                      if line_compare > line_was
+                        assign line_was = line_compare
+                      endif
+                    endif
+                    if line_was < item.final_line_price
+                      assign line_was = item.final_line_price
+                    endif
+                    assign cart_original_total = cart_original_total | plus: line_was
+                  endfor
+                  assign cart_savings = cart_original_total | minus: cart.total_price
+                  if cart_savings < 0
+                    assign cart_savings = 0
+                  endif
+                -%}
+
+                <div class="totals totals--breakdown" role="group" aria-label="{{ section.settings.subtotal_label | default: 'Subtotal' }}">
+                  {%- if cart_savings > 0 -%}
+                    <div class="totals__row totals__row--original">
+                      <span class="totals__label">{{ section.settings.total_label | default: 'Total' }}</span>
+                      <span class="totals__value totals__value--original">{{ cart_original_total | money }}</span>
+                    </div>
+                    <div class="totals__row totals__row--savings">
+                      <span class="totals__label">{{ section.settings.savings_label | default: 'Savings' }}</span>
+                      <span class="totals__value totals__value--savings">-{{ cart_savings | money }}</span>
+                    </div>
+                  {%- endif -%}
+                  <div class="totals__row totals__row--subtotal">
+                    <h2 class="totals__total">{{ section.settings.subtotal_label | default: 'Subtotal' }}</h2>
+                    <p data-hulkapps-cart-total class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
+                  </div>
                 </div>
 
                 <small class="tax-note caption-large rte">
@@ -289,6 +341,18 @@
       "unit": "px",
       "label": "t:sections.all.padding.padding_bottom",
       "default": 40
+    },
+    {
+      "type": "text",
+      "id": "total_label",
+      "default": "Total",
+      "label": "Total (before savings) label"
+    },
+    {
+      "type": "text",
+      "id": "savings_label",
+      "default": "Savings",
+      "label": "Savings label"
     },
     {
       "type": "text",

@@ -63,7 +63,7 @@
 
     <div class="title-wrapper-with-link">
       <h1 class="title title--primary cart-page-macorner__title">
-        Shopping Cart ({{ cart.item_count }})
+        Shopping Cart (<span data-cart-title-count>{{ cart.item_count }}</span>)
       </h1>
       <a href="{{ routes.all_products_collection_url }}" class="underlined-link">
         {{- 'general.continue_shopping' | t -}}
@@ -116,6 +116,21 @@
               <tbody>
                 {%- assign _normal_rows = '' -%}
                 {%- assign _addon_rows = '' -%}
+                {%- comment -%}
+                  Đếm SP thật (bỏ gift box): 1 → gạch compare_at; ≥2 → gạch original (giá trước volume %).
+                {%- endcomment -%}
+                {%- liquid
+                  assign _cart_product_units = 0
+                  for item in cart.items
+                    assign _count_is_gift = false
+                    if item.properties != blank and item.properties._addon_gift_box != blank
+                      assign _count_is_gift = true
+                    endif
+                    if _count_is_gift == false
+                      assign _cart_product_units = _cart_product_units | plus: item.quantity
+                    endif
+                  endfor
+                -%}
                 {%- for item in cart.items -%}
                   {%- assign _is_addon_gift_box = false -%}
                   {%- if item.properties != blank and item.properties._addon_gift_box != blank -%}
@@ -133,6 +148,21 @@
                   {%- if _is_addon_gift_box and item.properties._gift_box_mode == 'v2' or item.properties._gift_box_mode == 'flat' -%}
                     {%- assign _gift_box_mode = item.properties._gift_box_mode -%}
                   {%- endif -%}
+
+                  {%- liquid
+                    assign _unit_was = item.original_price
+                    assign _line_was = item.original_line_price
+                    assign _compare_unit = item.variant.compare_at_price | default: 0
+                    if _is_addon_gift_box == false and _cart_product_units < 2
+                      if _compare_unit > _unit_was
+                        assign _unit_was = _compare_unit
+                      endif
+                      assign _compare_line = _compare_unit | times: item.quantity
+                      if _compare_line > _line_was
+                        assign _line_was = _compare_line
+                      endif
+                    endif
+                  -%}
 
                   {%- capture _row -%}
                   <tr
@@ -246,13 +276,13 @@
 
                       <a href="{{ item.url }}" class="cart-item__name h4 break">{{ item.product.title | escape }}</a>
 
-                      {%- if item.original_price != item.final_price -%}
+                      {%- if _unit_was > item.final_price -%}
                         <div class="cart-item__discounted-prices">
                           <span class="visually-hidden">
                             {{ 'products.product.price.regular_price' | t }}
                           </span>
                           <s  data-hulkapps-ci-price data-key='{{item.key}}' class="cart-item__old-price product-option">
-                            {{- item.original_price | money -}}
+                            {{- _unit_was | money -}}
                           </s>
                           <span class="visually-hidden">
                             {{ 'products.product.price.sale_price' | t }}
@@ -263,7 +293,7 @@
                         </div>
                       {%- else -%}
                         <div  data-hulkapps-ci-price data-key='{{item.key}}' class="product-option"{% if _is_addon_gift_box %} data-gift-box-tier-price{% endif %}>
-                          {{ item.original_price | money }}
+                          {{ item.final_price | money }}
                         </div>
                       {%- endif -%}
 
@@ -338,14 +368,14 @@
                     <td class="cart-item__totals right medium-hide large-up-hide">
                       {%- render 'loading-spinner' -%}
                       <div class="cart-item__price-wrapper">
-                        {%- if item.original_line_price != item.final_line_price -%}
+                        {%- if _line_was > item.final_line_price -%}
                           <dl class="cart-item__discounted-prices">
                             <dt class="visually-hidden">
                               {{ 'products.product.price.regular_price' | t }}
                             </dt>
                             <dd>
                               <s  data-hulkapps-line-price data-key='{{item.key}}' class="cart-item__old-price price price--end">
-                                {{ item.original_line_price | money }}
+                                {{ _line_was | money }}
                               </s>
                             </dd>
                             <dt class="visually-hidden">
@@ -357,7 +387,7 @@
                           </dl>
                         {%- else -%}
                           <span  data-hulkapps-line-price data-key='{{item.key}}' class="price price--end"{% if _is_addon_gift_box %} data-gift-box-tier-price{% endif %}>
-                            {{ item.original_line_price | money }}
+                            {{ item.final_line_price | money }}
                           </span>
                         {%- endif -%}
 
@@ -560,14 +590,14 @@
                     <td class="cart-item__totals right small-hide">
                       {%- render 'loading-spinner' -%}
                       <div class="cart-item__price-wrapper">
-                        {%- if item.original_line_price != item.final_line_price -%}
+                        {%- if _line_was > item.final_line_price -%}
                           <dl class="cart-item__discounted-prices">
                             <dt class="visually-hidden">
                               {{ 'products.product.price.regular_price' | t }}
                             </dt>
                             <dd>
                               <s  data-hulkapps-line-price data-key='{{item.key}}' class="cart-item__old-price price price--end">
-                                {{ item.original_line_price | money }}
+                                {{ _line_was | money }}
                               </s>
                             </dd>
                             <dt class="visually-hidden">
@@ -579,7 +609,7 @@
                           </dl>
                         {%- else -%}
                           <span  data-hulkapps-line-price data-key='{{item.key}}' class="price price--end"{% if _is_addon_gift_box %} data-gift-box-tier-price{% endif %}>
-                            {{ item.original_line_price | money }}
+                            {{ item.final_line_price | money }}
                           </span>
                         {%- endif -%}
 

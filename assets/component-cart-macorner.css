@@ -598,6 +598,8 @@ body.cart-preview-modal-open {
 
 .cart-macorner-summary .totals__total,
 .cart-macorner-summary .totals__total-value,
+.cart-macorner-summary .totals__label,
+.cart-macorner-summary .totals__value,
 .cart-macorner-payments__title,
 .cart-macorner-protection__title,
 .cart-macorner-protection__item {
@@ -608,10 +610,49 @@ body.cart-preview-modal-open {
 
 .cart-macorner-summary .totals {
   display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-bottom: 1.6rem;
+}
+
+.cart-macorner-summary .totals__row {
+  display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.6rem;
+  width: 100%;
+}
+
+.cart-macorner-summary .totals__label {
+  font-family: var(--font-body-family);
+  font-style: var(--font-body-style);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a3a6b;
+  margin: 0;
+}
+
+.cart-macorner-summary .totals__value {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a3a6b;
+}
+
+.cart-macorner-summary .totals__value--original {
+  color: #6b7280;
+  text-decoration: line-through;
+  font-weight: 600;
+}
+
+.cart-macorner-summary .totals__value--savings {
+  color: #c60c30;
+}
+
+.cart-macorner-summary .totals__row--subtotal {
+  padding-top: 0.4rem;
+  border-top: 1px solid #e0e0e0;
+  margin-top: 0.2rem;
 }
 
 .cart-macorner-summary .totals__total {
@@ -624,7 +665,7 @@ body.cart-preview-modal-open {
 }
 
 .cart-macorner-summary .totals__total-value {
-  color: var(--cart-macorner-orange);
+  color: #c60c30;
   font-size: 2.4rem;
   font-weight: 700;
   margin: 0;

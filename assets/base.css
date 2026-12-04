@@ -2319,6 +2319,13 @@ input[type='checkbox'] {
   }
 }
 
+/* Sticky announcement stays under the logo — header sticks below it */
+.announcement-bar-section {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
 /* section-header */
 .section-header.shopify-section-group-header-group {
   z-index: 3;
@@ -2326,7 +2333,7 @@ input[type='checkbox'] {
 
 .shopify-section-header-sticky {
   position: sticky;
-  top: 0;
+  top: var(--announcement-height, 0px);
 }
 
 .shopify-section-header-hidden {

@@ -1,3 +1,41 @@
+## 2026-12-05 01:27 — LIVE: cart totals/gạch + announcement sticky (#183186358588)
+
+- Cart: Total/Savings/Subtotal; gạch 1=compare / ≥2=original; sync title+`<s>` sau xóa
+- Announcement sticky không đè logo; Subtotal đỏ
+## 2026-12-05 01:20 — Fix: xóa SP → gạch + Shopping Cart (N) update
+
+- `syncCartLinePrices` không đè `<s>` (giữ compare_at Liquid); sync `[data-cart-title-count]`
+- Check: `scripts/check-cart-strikethrough-sync.js`
+## 2026-12-05 01:15 — Cart giá gạch theo số SP
+
+- 1 SP (bỏ gift): gạch compare_at ($169); ≥2 SP: gạch original ($129, trước volume %)
+- Line + footer Total cùng rule
+## 2026-12-04 23:55 — Cart giá gạch = max(original, compare_at)
+
+- Trước: có volume % thì gạch original ($129) thay vì PDP compare ($169)
+- Sau: line + footer Total dùng max — khớp PDP ~~$169.99~~; gift box bỏ compare_at
+## 2026-12-04 23:40 — Cart line: hiện giá gạch compare_at
+
+- Sale catalog (original==final): hiện ~~compare_at~~ + final (vd ~~$109.99~~ $89.99)
+- Vẫn ưu tiên original khi có discount dòng; gift box bỏ compare_at
+## 2026-12-04 23:35 — Announcement sticky lại, không đè logo
+
+- `.announcement-bar-section` sticky `top:0`; header sticky `top: var(--announcement-height)`
+- Script đo chiều cao bar → `--announcement-height` (tránh z-index đè MyPrintsy)
+## 2026-12-04 21:41 — Cart Subtotal value → đỏ `#c60c30`
+
+- `.totals__total-value` đổi từ cam macorner sang đỏ (cùng Savings)
+## 2026-12-04 21:40 — Fix: Total gốc khớp giá gạch trên line
+
+- Trước: ưu tiên `compare_at` MSRP → bedding $109.99×7 = Total $803 sai so với UI $79.99
+- Sau: ưu tiên `original_line_price` (đúng giá gạch); compare_at chỉ khi original==final
+## 2026-12-04 21:35 — Cart footer: Total + Savings + Subtotal (GUI)
+
+- Sidebar summary: Total (compare_at/original gạch), Savings đỏ `-$$`, Subtotal cam nổi
+- Chỉ hiện Total/Savings khi có tiết kiệm; gift-box vẫn sync `[data-hulkapps-cart-total]`
+## 2026-12-03 22:26 — GitHub: Welcome desktop `e142d2b`
+
+- https://github.com/KieuLoc/Myprintsy_Shopify.git main
 ## 2026-12-03 22:25 — LIVE: Welcome desktop ảnh mới + layout sạch (#183186358588)
 
 - welcome-popup-left.jpg 771×1024; cột trái aspect; bỏ hoa quả; popup nhỏ hơn
