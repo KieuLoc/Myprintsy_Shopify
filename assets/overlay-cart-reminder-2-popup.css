@@ -88,8 +88,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.8rem;
-  height: 2.8rem;
+  width: 2.88rem;
+  height: 2.88rem;
+  min-width: 2.88rem;
+  min-height: 2.88rem;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -102,9 +104,10 @@
   color: #333;
 }
 
+.cart-reminder-popup--v2 .cart-reminder-popup__close .svg-wrapper,
 .cart-reminder-popup--v2 .cart-reminder-popup__close svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.28rem;
+  height: 1.28rem;
 }
 
 .cart-reminder-popup--v2 .cart-reminder-popup__content {

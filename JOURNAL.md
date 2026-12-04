@@ -1,7 +1,21 @@
+## 2026-12-05 02:15 — LIVE: close X ×1.6 + BFCM26 highlight (#183186358588)
+
+- Close 2.88rem / icon 1.28rem; announcement wrap BFCM26
+## 2026-12-05 02:12 — Announcement: highlight cả BFCM26
+
+- Wrap `BFCM26` (fallback `BFCM`); header-group text → BFCM26
+## 2026-12-05 02:10 — Overlay close X ×1.6 (GUI)
+
+- Nút 1.8→2.88rem; icon 0.8→1.28rem (vẫn < cũ 3.6/1.6)
+- CR1/CR2 + Welcome + step2 + SOI desktop/mobile
+## 2026-12-05 01:28 — GitHub: cart + announcement sticky `8b2fe11`
+
+- https://github.com/KieuLoc/Myprintsy_Shopify.git main
 ## 2026-12-05 01:27 — LIVE: cart totals/gạch + announcement sticky (#183186358588)
 
 - Cart: Total/Savings/Subtotal; gạch 1=compare / ≥2=original; sync title+`<s>` sau xóa
 - Announcement sticky không đè logo; Subtotal đỏ
+- Check: strikethrough-sync + cart-remove-confirm pass
 ## 2026-12-05 01:20 — Fix: xóa SP → gạch + Shopping Cart (N) update
 
 - `syncCartLinePrices` không đè `<s>` (giữ compare_at Liquid); sync `[data-cart-title-count]`

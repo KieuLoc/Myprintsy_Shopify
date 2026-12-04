@@ -32,10 +32,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.8rem;
-  height: 1.8rem;
-  min-width: 1.8rem;
-  min-height: 1.8rem;
+  width: 2.88rem;
+  height: 2.88rem;
+  min-width: 2.88rem;
+  min-height: 2.88rem;
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 50%;
@@ -54,8 +54,8 @@
 
 .overlay-section--welcome-step2-desktop .welcome-step2 .success-opt-in-popup__close .svg-wrapper,
 .overlay-section--welcome-step2-desktop .welcome-step2 .success-opt-in-popup__close svg {
-  width: 0.8rem;
-  height: 0.8rem;
+  width: 1.28rem;
+  height: 1.28rem;
 }
 
 .overlay-section--welcome-step2-desktop .welcome-step2 .success-opt-in-popup__brand {

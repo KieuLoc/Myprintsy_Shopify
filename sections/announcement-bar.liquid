@@ -47,7 +47,14 @@
             >
           {%- endif -%}
           <p class="announcement-bar__message h5">
-            <span>{{ section.blocks.first.settings.text | escape | replace: 'BFCM', '<span class="announcement-bar__code">BFCM</span>' }}</span>
+            {%- liquid
+              assign _ann_text = section.blocks.first.settings.text | escape
+              assign _ann_text = _ann_text | replace: 'BFCM26', '%%CODE26%%'
+              assign _ann_text = _ann_text | replace: 'BFCM', '%%CODE%%'
+              assign _ann_text = _ann_text | replace: '%%CODE26%%', '<span class="announcement-bar__code">BFCM26</span>'
+              assign _ann_text = _ann_text | replace: '%%CODE%%', '<span class="announcement-bar__code">BFCM</span>'
+            -%}
+            <span>{{ _ann_text }}</span>
             {%- if section.blocks.first.settings.link != blank -%}
               {{- 'icon-arrow.svg' | inline_asset_content -}}
             {%- endif -%}
@@ -108,7 +115,14 @@
                       >
                     {%- endif -%}
                     <p class="announcement-bar__message h5">
-                      <span>{{ block.settings.text | escape | replace: 'BFCM', '<span class="announcement-bar__code">BFCM</span>' }}</span>
+                      {%- liquid
+                        assign _ann_text = block.settings.text | escape
+                        assign _ann_text = _ann_text | replace: 'BFCM26', '%%CODE26%%'
+                        assign _ann_text = _ann_text | replace: 'BFCM', '%%CODE%%'
+                        assign _ann_text = _ann_text | replace: '%%CODE26%%', '<span class="announcement-bar__code">BFCM26</span>'
+                        assign _ann_text = _ann_text | replace: '%%CODE%%', '<span class="announcement-bar__code">BFCM</span>'
+                      -%}
+                      <span>{{ _ann_text }}</span>
                       {%- if block.settings.link != blank -%}
                         {{- 'icon-arrow.svg' | inline_asset_content -}}
                       {%- endif -%}

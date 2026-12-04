@@ -140,8 +140,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 3.2rem;
-  height: 3.2rem;
+  width: 2.88rem;
+  height: 2.88rem;
+  min-width: 2.88rem;
+  min-height: 2.88rem;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -153,8 +155,8 @@
 
 .success-opt-in-popup--xmas.success-opt-in-popup--mobile .success-opt-in-popup__close .svg-wrapper,
 .success-opt-in-popup--xmas.success-opt-in-popup--mobile .success-opt-in-popup__close svg {
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.28rem;
+  height: 1.28rem;
 }
 
 .success-opt-in-popup--xmas.success-opt-in-popup--mobile .success-opt-in-popup__panel {

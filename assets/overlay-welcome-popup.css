@@ -284,19 +284,19 @@
 }
 
 .overlay-section--welcome-desktop .welcome-popup .cart-reminder-popup__close {
-  width: 1.8rem !important;
-  height: 1.8rem !important;
-  min-width: 1.8rem;
-  min-height: 1.8rem;
+  width: 2.88rem !important;
+  height: 2.88rem !important;
+  min-width: 2.88rem;
+  min-height: 2.88rem;
   border-width: 1px;
 }
 
 .overlay-section--welcome-desktop .welcome-popup .cart-reminder-popup__close .svg-wrapper {
-  width: 0.8rem !important;
-  height: 0.8rem !important;
+  width: 1.28rem !important;
+  height: 1.28rem !important;
 }
 
 .overlay-section--welcome-desktop .welcome-popup .cart-reminder-popup__close svg {
-  width: 0.8rem !important;
-  height: 0.8rem !important;
+  width: 1.28rem !important;
+  height: 1.28rem !important;
 }

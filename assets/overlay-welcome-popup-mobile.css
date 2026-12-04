@@ -282,6 +282,21 @@
 }
 
 .overlay-section--welcome-mobile .welcome-popup--mobile .cart-reminder-popup__close {
-  top: 1rem;
-  right: 1rem;
+  top: 0.8rem;
+  right: 0.8rem;
+  width: 2.88rem !important;
+  height: 2.88rem !important;
+  min-width: 2.88rem;
+  min-height: 2.88rem;
+  border-width: 1px;
+}
+
+.overlay-section--welcome-mobile .welcome-popup--mobile .cart-reminder-popup__close .svg-wrapper {
+  width: 1.28rem !important;
+  height: 1.28rem !important;
+}
+
+.overlay-section--welcome-mobile .welcome-popup--mobile .cart-reminder-popup__close svg {
+  width: 1.28rem !important;
+  height: 1.28rem !important;
 }
