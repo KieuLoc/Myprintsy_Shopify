@@ -1,3 +1,17 @@
+## 2026-12-05 19:40 — LIVE: CR2 CTA hết mờ (#183186358588)
+
+- Chỉ `overlay-cart-reminder-2-popup.css` (`--v2` only) — không đụng CR1/Welcome/SOI
+## 2026-12-05 19:40 — CR2: Maybe Later vẫn cream — bump specificity
+
+- Đo DEV: màu vẫn `#fff5e6` — rule CR2 (0,4,1) thua CR1 mobile sheet load sau
+- Selector `--v2.cart-reminder-popup--mobile` (+ `:not(.welcome)`); close X transparent
+## 2026-12-05 09:25 — CR2: CTA GET IT NOW / MAYBE LATER hết mờ
+
+- Root: mobile CR1 tô Maybe Later `#fff5e6` (cream) → trên panel CR2 `#fffbf2` gần như biến mất
+- CR2 override: Maybe Later ink `#5c2b2e` + underline; GET IT NOW opacity 1; bỏ clip overflow đè nút
+## 2026-12-05 02:16 — GitHub: close X + BFCM26 `7d88f72`
+
+- https://github.com/KieuLoc/Myprintsy_Shopify.git main
 ## 2026-12-05 02:15 — LIVE: close X ×1.6 + BFCM26 highlight (#183186358588)
 
 - Close 2.88rem / icon 1.28rem; announcement wrap BFCM26

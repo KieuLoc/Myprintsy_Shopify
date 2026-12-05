@@ -71,7 +71,8 @@
   border-radius: var(--cr2-radius);
   background: var(--cr2-bg) !important;
   box-shadow: 0 1.2rem 3.2rem rgba(0, 0, 0, 0.18) !important;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .cart-reminder-popup--v2 .cart-reminder-popup__dialog::after,
@@ -80,7 +81,9 @@
   display: none !important;
 }
 
-.cart-reminder-popup--v2 .cart-reminder-popup__close {
+.cart-reminder-popup--v2 .cart-reminder-popup__close,
+.cart-reminder-popup--v2.cart-reminder-popup--mobile .cart-reminder-popup__close,
+.cart-reminder-popup--mobile.cart-reminder-popup--v2 .cart-reminder-popup__close {
   position: absolute;
   top: 1rem;
   right: 1rem;
@@ -93,10 +96,12 @@
   min-width: 2.88rem;
   min-height: 2.88rem;
   padding: 0;
-  border: 0;
+  border: 0 !important;
   border-radius: 999px;
-  background: transparent;
-  color: #8a8a8a;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #8a8a8a !important;
+  box-shadow: none !important;
   cursor: pointer;
 }
 
@@ -119,7 +124,7 @@
   border: 0 !important;
   box-shadow: none !important;
   background: transparent !important;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .cart-reminder-popup--v2 .cart-reminder-popup__content::after {
@@ -326,6 +331,67 @@
 .cart-reminder-popup--v2 .cart-reminder-popup__klaviyo-fallback {
   width: 100%;
   margin: 0;
+  overflow: visible !important;
+}
+
+/*
+  Beat CR1 mobile CTA rules (same !important, equal (0,4,1) — CR1 sheet
+  often loads later). Need --v2 + --mobile together.
+*/
+.cart-reminder-popup--v2.cart-reminder-popup--mobile
+  .cart-reminder-popup__klaviyo-embed--replaces-email
+  [data-testid='form-row']:nth-child(2)
+  button.klaviyo-form-button,
+.cart-reminder-popup--mobile.cart-reminder-popup--v2
+  .cart-reminder-popup__klaviyo-embed--replaces-email
+  [data-testid='form-row']:nth-child(2)
+  button.klaviyo-form-button
+  * {
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-text-fill-color: #111111 !important;
+  color: #111111 !important;
+}
+
+.cart-reminder-popup--v2.cart-reminder-popup--mobile
+  .cart-reminder-popup__klaviyo-embed--replaces-email
+  [data-testid='form-row']:nth-child(3)
+  button.klaviyo-form-button,
+.cart-reminder-popup--mobile:not(.welcome-popup).cart-reminder-popup--v2
+  .cart-reminder-popup__klaviyo-embed--replaces-email
+  [data-testid='form-row']:nth-child(3)
+  button.klaviyo-form-button {
+  min-height: auto !important;
+  margin: 0.4rem 0 0 !important;
+  padding: 0.6rem 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  color: #5c2b2e !important;
+  -webkit-text-fill-color: #5c2b2e !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  text-decoration-color: #5c2b2e !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+.cart-reminder-popup--v2.cart-reminder-popup--mobile
+  .cart-reminder-popup__klaviyo-embed--replaces-email
+  [data-testid='form-row']:nth-child(3)
+  button.klaviyo-form-button
+  *,
+.cart-reminder-popup--mobile:not(.welcome-popup).cart-reminder-popup--v2
+  .cart-reminder-popup__klaviyo-embed--replaces-email
+  [data-testid='form-row']:nth-child(3)
+  button.klaviyo-form-button
+  * {
+  color: #5c2b2e !important;
+  -webkit-text-fill-color: #5c2b2e !important;
+  background: transparent !important;
+  opacity: 1 !important;
 }
 
 .cart-reminder-popup--v2 .cart-reminder-popup__email-input,
@@ -403,8 +469,12 @@
     width: min(calc((100vw - 2rem) * 2 / 3), 28rem) !important;
     max-width: min(calc((100vw - 2rem) * 2 / 3), 28rem) !important;
     max-height: calc(100vh - 2rem);
-    padding: 1.1rem 1rem 0.9rem !important;
+    padding: 1.1rem 1rem 1.6rem !important;
     gap: 0;
+  }
+
+  .cart-reminder-popup--v2 {
+    padding-bottom: max(1.6rem, env(safe-area-inset-bottom, 0px)) !important;
   }
 
   .cart-reminder-popup--v2 .cart-reminder-popup__content {
