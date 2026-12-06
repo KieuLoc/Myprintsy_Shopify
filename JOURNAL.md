@@ -1,3 +1,6 @@
+## 2026-12-06 17:20 — Docs: Shopify Admin config README → GitHub
+
+- `README.md` + `docs/SHOPIFY-ADMIN-CONFIG.md` — overlay/timing/Klaviyo/Discounts/announcement, ✅ Admin vs ❌ code
 ## 2026-12-05 19:40 — LIVE: CR2 CTA hết mờ (#183186358588)
 
 - Chỉ `overlay-cart-reminder-2-popup.css` (`--v2` only) — không đụng CR1/Welcome/SOI
