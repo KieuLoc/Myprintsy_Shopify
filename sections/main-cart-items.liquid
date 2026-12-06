@@ -117,20 +117,9 @@
                 {%- assign _normal_rows = '' -%}
                 {%- assign _addon_rows = '' -%}
                 {%- comment -%}
-                  Đếm SP thật (bỏ gift box): 1 → gạch compare_at; ≥2 → gạch original (giá trước volume %).
+                  Gạch line = giá gạch PDP (compare_at) khi cao hơn original — mọi số lượng.
+                  (Giá trả = final; volume % nằm ở Order discount trên footer.)
                 {%- endcomment -%}
-                {%- liquid
-                  assign _cart_product_units = 0
-                  for item in cart.items
-                    assign _count_is_gift = false
-                    if item.properties != blank and item.properties._addon_gift_box != blank
-                      assign _count_is_gift = true
-                    endif
-                    if _count_is_gift == false
-                      assign _cart_product_units = _cart_product_units | plus: item.quantity
-                    endif
-                  endfor
-                -%}
                 {%- for item in cart.items -%}
                   {%- assign _is_addon_gift_box = false -%}
                   {%- if item.properties != blank and item.properties._addon_gift_box != blank -%}
@@ -153,7 +142,7 @@
                     assign _unit_was = item.original_price
                     assign _line_was = item.original_line_price
                     assign _compare_unit = item.variant.compare_at_price | default: 0
-                    if _is_addon_gift_box == false and _cart_product_units < 2
+                    if _is_addon_gift_box == false
                       if _compare_unit > _unit_was
                         assign _unit_was = _compare_unit
                       endif

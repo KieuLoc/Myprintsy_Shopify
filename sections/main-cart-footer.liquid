@@ -62,59 +62,90 @@
                 </div>
 
                 {%- comment -%}
-                  1 SP (bỏ gift): Total gạch = compare_at khi cao hơn.
-                  ≥2 SP: Total gạch = original_line (giá trước volume %), khớp line item.
+                  Total = luôn giá gạch PDP (compare_at × qty), fallback original.
+                  Product discount = compare_at − giá PDP không gạch (original_price).
+                  Order discount = original_line − final (volume / line discount) + cart-level;
+                  chỉ cộng SP/line nào có order discount (> 0).
                 {%- endcomment -%}
                 {%- liquid
-                  assign cart_product_units = 0
+                  assign cart_list_total = 0
+                  assign cart_product_discount = 0
+                  assign cart_order_discount = 0
+
                   for item in cart.items
                     assign is_gift = false
                     if item.properties != blank and item.properties._addon_gift_box != blank
                       assign is_gift = true
                     endif
-                    if is_gift == false
-                      assign cart_product_units = cart_product_units | plus: item.quantity
+
+                    assign unit_compare = item.variant.compare_at_price | default: 0
+                    assign unit_original = item.original_price
+                    assign line_original = item.original_line_price
+                    assign line_final = item.final_line_price
+
+                    assign line_list = line_original
+                    if is_gift == false and unit_compare > unit_original
+                      assign line_list = unit_compare | times: item.quantity
+                    endif
+                    if line_list < line_final
+                      assign line_list = line_final
+                    endif
+                    assign cart_list_total = cart_list_total | plus: line_list
+
+                    if is_gift == false and unit_compare > unit_original
+                      assign line_product_discount = unit_compare | minus: unit_original | times: item.quantity
+                      if line_product_discount > 0
+                        assign cart_product_discount = cart_product_discount | plus: line_product_discount
+                      endif
+                    endif
+
+                    assign line_order_discount = line_original | minus: line_final
+                    if line_order_discount > 0
+                      assign cart_order_discount = cart_order_discount | plus: line_order_discount
                     endif
                   endfor
 
-                  assign cart_original_total = 0
-                  for item in cart.items
-                    assign line_was = item.original_line_price
-                    assign is_gift = false
-                    if item.properties != blank and item.properties._addon_gift_box != blank
-                      assign is_gift = true
-                    endif
-                    if is_gift == false and cart_product_units < 2
-                      assign line_compare = item.variant.compare_at_price | default: 0 | times: item.quantity
-                      if line_compare > line_was
-                        assign line_was = line_compare
-                      endif
-                    endif
-                    if line_was < item.final_line_price
-                      assign line_was = item.final_line_price
-                    endif
-                    assign cart_original_total = cart_original_total | plus: line_was
+                  for discount in cart.cart_level_discount_applications
+                    assign cart_order_discount = cart_order_discount | plus: discount.total_allocated_amount
                   endfor
-                  assign cart_savings = cart_original_total | minus: cart.total_price
-                  if cart_savings < 0
-                    assign cart_savings = 0
+
+                  assign cart_total_saving = cart_product_discount | plus: cart_order_discount
+                  assign cart_has_breakdown = false
+                  if cart_product_discount > 0 or cart_order_discount > 0
+                    assign cart_has_breakdown = true
                   endif
                 -%}
 
                 <div class="totals totals--breakdown" role="group" aria-label="{{ section.settings.subtotal_label | default: 'Subtotal' }}">
-                  {%- if cart_savings > 0 -%}
+                  {%- if cart_has_breakdown -%}
                     <div class="totals__row totals__row--original">
                       <span class="totals__label">{{ section.settings.total_label | default: 'Total' }}</span>
-                      <span class="totals__value totals__value--original">{{ cart_original_total | money }}</span>
+                      <span class="totals__value totals__value--original">{{ cart_list_total | money }}</span>
                     </div>
-                    <div class="totals__row totals__row--savings">
-                      <span class="totals__label">{{ section.settings.savings_label | default: 'Savings' }}</span>
-                      <span class="totals__value totals__value--savings">-{{ cart_savings | money }}</span>
-                    </div>
+                    {%- if cart_product_discount > 0 -%}
+                      <div class="totals__row totals__row--savings totals__row--product-discount">
+                        <span class="totals__label">{{ section.settings.product_discount_label | default: 'Product discount' }}</span>
+                        <span class="totals__value totals__value--savings">-{{ cart_product_discount | money }}</span>
+                      </div>
+                    {%- endif -%}
+                    {%- if cart_order_discount > 0 -%}
+                      <div class="totals__row totals__row--savings totals__row--order-discount">
+                        <span class="totals__label">{{ section.settings.order_discount_label | default: 'Order discount' }}</span>
+                        <span class="totals__value totals__value--savings">-{{ cart_order_discount | money }}</span>
+                      </div>
+                    {%- endif -%}
                   {%- endif -%}
                   <div class="totals__row totals__row--subtotal">
                     <h2 class="totals__total">{{ section.settings.subtotal_label | default: 'Subtotal' }}</h2>
-                    <p data-hulkapps-cart-total class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
+                    <div class="totals__subtotal-stack">
+                      <p data-hulkapps-cart-total class="totals__total-value">{{ cart.total_price | money_with_currency }}</p>
+                      {%- if cart_total_saving > 0 -%}
+                        <p class="totals__youre-saving">
+                          {{ section.settings.youre_saving_label | default: "You're saving" }}
+                          {{ cart_total_saving | money_with_currency }}
+                        </p>
+                      {%- endif -%}
+                    </div>
                   </div>
                 </div>
 
@@ -350,15 +381,27 @@
     },
     {
       "type": "text",
-      "id": "savings_label",
-      "default": "Savings",
-      "label": "Savings label"
+      "id": "product_discount_label",
+      "default": "Product discount",
+      "label": "Product discount label"
+    },
+    {
+      "type": "text",
+      "id": "order_discount_label",
+      "default": "Order discount",
+      "label": "Order discount label"
     },
     {
       "type": "text",
       "id": "subtotal_label",
       "default": "Subtotal",
       "label": "Subtotal label"
+    },
+    {
+      "type": "text",
+      "id": "youre_saving_label",
+      "default": "You're saving",
+      "label": "You're saving label"
     },
     {
       "type": "text",

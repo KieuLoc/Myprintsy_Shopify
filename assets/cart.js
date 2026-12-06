@@ -388,7 +388,7 @@ class CartItems extends HTMLElement {
 
       const formattedFinal = CartItems.formatMoney(item.final_line_price);
 
-      // Keep Liquid <s> (compare_at vs original by cart size). Only refresh pay price.
+      // Keep Liquid <s> (PDP compare_at). Only refresh pay price.
       row.querySelectorAll('[data-hulkapps-line-price]').forEach((element) => {
         if (element.tagName === 'S') return;
         element.textContent = formattedFinal;

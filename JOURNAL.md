@@ -1,3 +1,16 @@
+## 2026-12-06 18:48 — LIVE: cart Total/Product/Order + You're saving (#183186358588)
+
+- Total=compare_at; tách Product/Order discount; You're saving `#1f7a45` dưới Subtotal
+## 2026-12-06 18:35 — Cart: You're saving màu `#1f7a45`
+
+- Tránh olive đục; xanh saving tách navy/đỏ breakdown
+## 2026-12-06 18:30 — Cart: You're saving dưới Subtotal
+
+- Tổng Product+Order discount; chữ xanh dưới Subtotal (ẩn khi =0)
+## 2026-12-06 17:45 — Cart: Total=compare_at; tách Product/Order discount
+
+- Total luôn gạch PDP; Product discount = compare−original; Order = volume/line (+cart-level), ẩn dòng =0
+- Line `<s>` cũng luôn compare_at; check `scripts/check-cart-discount-breakdown.js`
 ## 2026-12-06 17:20 — Docs: Shopify Admin config README → GitHub
 
 - `README.md` + `docs/SHOPIFY-ADMIN-CONFIG.md` — overlay/timing/Klaviyo/Discounts/announcement, ✅ Admin vs ❌ code
