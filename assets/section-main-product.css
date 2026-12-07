@@ -264,6 +264,30 @@ product-info {
   margin-bottom: 0;
 }
 
+/* No-discount PDP: exclusive note sits with the price, clear of the ETA card */
+.product__info-container > [id^='price-']:has(+ .product__text--exclusive) {
+  margin-bottom: 0 !important;
+}
+
+.product__info-container > [id^='price-']:has(+ .product__text--exclusive) .price__container,
+.product__info-container > [id^='price-']:has(+ .product__text--exclusive) .price dl {
+  margin-bottom: 0;
+}
+
+.product__info-container .product__text--exclusive {
+  margin-top: 0.2rem !important;
+  margin-bottom: 2.4rem !important;
+  padding: 0;
+  line-height: 1.35;
+  font-size: 1.4rem;
+}
+
+.product__text--exclusive .product__exclusive-code,
+.product__text--exclusive strong:last-of-type {
+  color: #e50914;
+  font-weight: 700;
+}
+
 a.product__text {
   display: block;
   text-decoration: none;

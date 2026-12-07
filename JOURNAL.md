@@ -1,3 +1,25 @@
+## 2026-12-08 00:20 — LIVE: Today's Exclusive sát giá + XMAS26 đỏ (#183186358588)
+
+- No-discount PDP: note ngay dưới $89.99 (2px), XMAS26 `#e50914`; check PASS rồi push LIVE + GitHub
+## 2026-12-08 00:05 — PDP no-discount: Today's Exclusive sát $89.99, XMAS26 đỏ
+
+- Note kéo sát giá sale: đo **2px**. XMAS26 `#e50914` cùng màu giá sale; `20%` giữ đen.
+- Check `scripts/check-pdp-exclusive-note.js` PASS.
+## 2026-12-08 00:10 — Slide rau thơm: húng quế Thái + món Việt + keyword
+
+- Ảnh basil = ảnh user gửi; slide món đổi sang món Việt; công dụng chỉ còn keyword
+- Lời thuyết trình: `teaching-slides/herbs/SPEAKER-NOTES.md`
+## 2026-12-07 23:55 — Slide rau thơm: chủ đề + món ăn + thanks
+
+- `teaching-slides/herbs/index.html` — 16 slide: title, 7 từ + 7 slide cách dùng/món, thanks
+## 2026-12-07 23:45 — PDP no-discount: Today's Exclusive sát giá, tách ETA
+
+- Template order: price → exclusive note; note `margin-bottom: 2.4rem`
+- EDD JS giữ note ngay dưới giá (sao review đi sau note)
+- DEV đo mobile: giá→note **15px**, note→ETA **24px**. Check `scripts/check-pdp-exclusive-note.js` PASS. Chưa push LIVE
+## 2026-12-07 23:35 — Slide dạy 7 loại rau thơm
+
+- `teaching-slides/herbs/index.html` — 7 slide: ảnh + từ + IPA. Mở file để dạy.
 ## 2026-12-06 18:48 — LIVE: cart Total/Product/Order + You're saving (#183186358588)
 
 - Total=compare_at; tách Product/Order discount; You're saving `#1f7a45` dưới Subtotal

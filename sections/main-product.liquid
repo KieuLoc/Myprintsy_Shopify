@@ -101,11 +101,16 @@
               {%- when '@app' -%}
                 {% render block %}
               {%- when 'text' -%}
+                {%- assign exclusive_plain = block.settings.text | strip_html | downcase -%}
+                {%- assign exclusive_html = block.settings.text -%}
+                {%- if exclusive_plain contains "today's exclusive" or exclusive_plain contains 'today’s exclusive' -%}
+                  {%- assign exclusive_html = exclusive_html | replace: 'XMAS26', '<span class="product__exclusive-code">XMAS26</span>' -%}
+                {%- endif -%}
                 <p
-                  class="product__text inline-richtext{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}"
+                  class="product__text inline-richtext{% if block.settings.text_style == 'uppercase' %} caption-with-letter-spacing{% elsif block.settings.text_style == 'subtitle' %} subtitle{% endif %}{% if exclusive_plain contains "today's exclusive" or exclusive_plain contains 'today’s exclusive' %} product__text--exclusive{% endif %}"
                   {{ block.shopify_attributes }}
                 >
-                  {{- block.settings.text -}}
+                  {{- exclusive_html -}}
                 </p>
               {%- when 'title' -%}
                 <div class="product__title" {{ block.shopify_attributes }}>

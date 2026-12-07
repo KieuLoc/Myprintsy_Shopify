@@ -231,11 +231,31 @@
     return badge ? badge.closest('.shopify-block') || badge : null;
   }
 
-  // Review stars sit right under the price, above the ETA. Returns what the ETA may follow.
+  function getExclusiveNote(info) {
+    if (!info) return null;
+    return info.querySelector('.product__text--exclusive') ||
+      [].filter.call(info.querySelectorAll('.product__text'), function (el) {
+        return /today.?s exclusive/i.test(el.textContent || '');
+      })[0] ||
+      null;
+  }
+
+  // Exclusive note hugs the price; stars (when present) follow that note.
+  function placeExclusiveNote(info, price) {
+    var note = getExclusiveNote(info);
+    if (!note || !price) return note;
+    note.classList.add('product__text--exclusive');
+    if (price.nextElementSibling !== note) price.insertAdjacentElement('afterend', note);
+    return note;
+  }
+
+  // Review stars sit right under the price (or under the exclusive note). Returns what the ETA may follow.
   function placeStars(info, price) {
     var stars = getStarsBlock(info);
-    if (!stars || !price || price.contains(stars)) return price;
-    if (price.nextElementSibling !== stars) price.insertAdjacentElement('afterend', stars);
+    var note = placeExclusiveNote(info, price);
+    var anchor = note || price;
+    if (!stars || !anchor || anchor.contains(stars) || (price && price.contains(stars))) return note || price;
+    if (anchor.nextElementSibling !== stars) anchor.insertAdjacentElement('afterend', stars);
     return stars;
   }
 
@@ -373,7 +393,10 @@
     if (!slot || !eta || !eta.classList.contains('myprintsy-edd-wp')) return false;
     var stars = getStarsBlock(info);
     var price = info.querySelector('[id^="price-"]');
-    if (stars && price && price.nextElementSibling !== stars) return false;
+    var exclusive = getExclusiveNote(info);
+    if (exclusive && price && price.nextElementSibling !== exclusive) return false;
+    var starsAnchor = exclusive || price;
+    if (stars && starsAnchor && starsAnchor.nextElementSibling !== stars) return false;
     if (bmsm) {
       if (slot !== bmsm.nextElementSibling) return false;
     } else if (variant && slot !== variant.previousElementSibling) {
