@@ -1,5 +1,12 @@
 /* Macorner-style cart page layout */
 
+/* Cart mobile: ẩn Free Shipping bar + logo/search header (desktop giữ nguyên) */
+@media screen and (max-width: 749px) {
+  body:has(.cart-page-macorner) .shopify-section-group-header-group {
+    display: none !important;
+  }
+}
+
 :root {
   --cart-macorner-banner-bg: #ececec;
   --cart-macorner-orange: rgb(243, 102, 33);
@@ -24,7 +31,60 @@
 }
 
 .cart-page-macorner .title-wrapper-with-link {
-  margin-bottom: 2rem;
+  margin: 0;
+}
+
+/* Bản trong cart (sau re-render) luôn ẩn — chỉ hiện bản pin trên body */
+cart-items [data-cart-title-bar],
+.cart-page-macorner__main > [data-cart-title-bar] {
+  display: none !important;
+}
+
+/* Pin lên body — fixed viewport. Chừa chỗ bằng padding-top trên main. */
+body > [data-cart-title-bar] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between;
+  flex-wrap: nowrap !important;
+  gap: 1.2rem;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 2147483001;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 0.8rem 1.5rem !important;
+  background: #fff !important;
+  box-shadow: 0 1px 0 rgba(26, 58, 107, 0.08);
+}
+
+body > [data-cart-title-bar] .title,
+body > [data-cart-title-bar] .cart-page-macorner__title,
+[data-cart-title-bar] .title.title--primary {
+  margin: 0 !important;
+}
+
+/* Chừa đúng chiều cao title bar + 12px gap — JS set --cart-title-bar-height */
+.cart-page-macorner__main {
+  padding-top: calc(var(--cart-title-bar-height, 6rem) + 1.2rem) !important;
+}
+
+.cart-page-macorner__title-spacer {
+  display: none !important;
+  height: 0 !important;
+  margin: 0 !important;
+}
+
+/* Desktop: dưới announcement + header */
+@media screen and (min-width: 750px) {
+  body > [data-cart-title-bar],
+  body > .cart-page-macorner__title-row {
+    top: calc(var(--announcement-height, 0px) + var(--header-height, 0px)) !important;
+    padding-left: 5rem !important;
+    padding-right: 5rem !important;
+  }
 }
 
 h1.title.cart-page-macorner__title,
@@ -37,10 +97,45 @@ h1.title.cart-page-macorner__title,
   line-height: 1.2;
   color: #1a3a6b;
   margin: 0;
+  flex: 1 1 auto;
 }
 
-.cart-page-macorner .title-wrapper-with-link .underlined-link {
-  display: none;
+.cart-page-macorner__close {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.4rem;
+  height: 4.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #1a3a6b;
+  cursor: pointer;
+  line-height: 0;
+  text-decoration: none;
+}
+
+.cart-page-macorner__close svg {
+  width: 2.2rem;
+  height: 2.2rem;
+}
+
+.cart-page-macorner__close:hover {
+  background: rgba(26, 58, 107, 0.08);
+}
+
+.cart-page-macorner__close:focus-visible {
+  outline: 0.2rem solid rgba(26, 58, 107, 0.35);
+  outline-offset: 0.2rem;
+}
+
+.cart-page-macorner .title-wrapper-with-link .underlined-link,
+body > .cart-page-macorner__title-row .underlined-link,
+[data-cart-title-bar] .underlined-link {
+  display: none !important;
 }
 
 .cart-page-macorner .cart__items {

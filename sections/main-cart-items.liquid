@@ -45,6 +45,86 @@
 
 <cart-items class="gradient color-{{ section.settings.color_scheme }} isolate cart-page-macorner{% if cart == empty %} is-empty{% else %} section-{{ section.id }}-padding{% endif %}">
   <div class="page-width cart-page-macorner__main">
+    {%- liquid
+      assign cart_back_product_url = routes.all_products_collection_url
+      for item in cart.items
+        if item.properties._addon_gift_box == blank
+          assign cart_back_product_url = item.url
+          break
+        endif
+      endfor
+    -%}
+    <div class="title-wrapper-with-link cart-page-macorner__title-row" data-cart-title-bar>
+      <h1 class="title title--primary cart-page-macorner__title">
+        Shopping Cart (<span data-cart-title-count>{{ cart.item_count }}</span>)
+      </h1>
+      <a
+        href="{{ cart_back_product_url }}"
+        class="cart-page-macorner__close"
+        data-cart-back-to-product
+        data-fallback-url="{{ cart_back_product_url }}"
+        aria-label="Back to product"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+          <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </a>
+      <a href="{{ routes.all_products_collection_url }}" class="underlined-link">
+        {{- 'general.continue_shopping' | t -}}
+      </a>
+    </div>
+    <div class="cart-page-macorner__title-spacer" aria-hidden="true"></div>
+    <script>
+      (function () {
+        var ro = null;
+        function syncTitleBarSpace(row) {
+          if (!row) return;
+          var h = Math.ceil(row.getBoundingClientRect().height || row.offsetHeight || 0);
+          if (h < 1) h = 60;
+          var space = h + 12;
+          document.documentElement.style.setProperty('--cart-title-bar-height', h + 'px');
+          document.querySelectorAll('.cart-page-macorner__main').forEach(function (main) {
+            main.style.setProperty('padding-top', space + 'px', 'important');
+          });
+        }
+        function pinCartTitleBar() {
+          var all = Array.prototype.slice.call(document.querySelectorAll('[data-cart-title-bar]'));
+          if (!all.length) return;
+          var keep = document.querySelector('body > [data-cart-title-bar]') || all[0];
+          all.forEach(function (el) {
+            if (el !== keep) el.remove();
+          });
+          if (keep.parentElement !== document.body) document.body.appendChild(keep);
+          // Sync count from any leftover liquid render before remove
+          syncTitleBarSpace(keep);
+          if (ro) ro.disconnect();
+          if (typeof ResizeObserver === 'function') {
+            ro = new ResizeObserver(function () {
+              syncTitleBarSpace(keep);
+            });
+            ro.observe(keep);
+          }
+          window.requestAnimationFrame(function () {
+            syncTitleBarSpace(keep);
+          });
+        }
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', pinCartTitleBar);
+        } else {
+          pinCartTitleBar();
+        }
+        window.addEventListener('resize', function () {
+          syncTitleBarSpace(document.querySelector('body > [data-cart-title-bar]'));
+        });
+        document.addEventListener('shopify:section:load', pinCartTitleBar);
+        if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
+          subscribe(PUB_SUB_EVENTS.cartUpdate, function () {
+            window.setTimeout(pinCartTitleBar, 0);
+          });
+        }
+      })();
+    </script>
+
     {%- unless cart == empty -%}
       {%- if section.settings.show_expiry_banner -%}
         <div
@@ -60,15 +140,6 @@
         </div>
       {%- endif -%}
     {%- endunless -%}
-
-    <div class="title-wrapper-with-link">
-      <h1 class="title title--primary cart-page-macorner__title">
-        Shopping Cart (<span data-cart-title-count>{{ cart.item_count }}</span>)
-      </h1>
-      <a href="{{ routes.all_products_collection_url }}" class="underlined-link">
-        {{- 'general.continue_shopping' | t -}}
-      </a>
-    </div>
 
     <div class="cart__warnings">
       <h1 class="cart__empty-text">{{ 'sections.cart.empty' | t }}</h1>

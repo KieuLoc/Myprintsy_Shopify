@@ -1,7 +1,263 @@
+## 2026-12-13 03:00 — Cart: hết nhân đôi Shopping Cart title (DEV)
+
+- User: dính 2 hàng Shopping Cart + X
+- Cause: pin body giữ bản cũ; cart re-render tạo bản mới trong section; pin lấy body trước → không xóa bản trong cart
+- Fix: CSS ẩn `cart-items [data-cart-title-bar]`; JS giữ 1 bản trên body, remove còn lại
+- Push DEV — chưa LIVE
+
+## 2026-12-13 02:55 — Cart: padding-top main = title bar (DEV)
+
+- User: vẫn che “Your cart will expire…”
+- Bỏ spacer rỗng; `padding-top: var(--cart-title-bar-height)+1.2rem` trên `.cart-page-macorner__main`
+- Reset margin Dawn `title-wrapper` / `title--primary` khi pin body; ResizeObserver
+- Check: `scripts/check-cart-title-overlap.js` (gap ≥8px)
+- Push DEV — chưa LIVE
+
+## 2026-12-13 02:50 — Cart: spacer title bar = chiều cao thật (DEV)
+
+- User: fixed Shopping Cart che banner “Your cart will expire…”
+- Spacer 5.6rem thấp hơn bar (X 4.4 + pad) → đo offsetHeight ghi `--cart-title-bar-height`
+- Fallback spacer 7.2rem
+- Push DEV — chưa LIVE
+
+## 2026-12-13 02:45 — Cart: ẩn Continue shopping trên title bar pinned (DEV)
+
+- Pin lên body → selector `.cart-page-macorner … .underlined-link` không khớp → lộ Continue shopping
+- Fix: ẩn `[data-cart-title-bar] .underlined-link`
+- Push DEV — chưa LIVE
+
+## 2026-12-13 02:40 — Cart: pin Shopping Cart + X lên body (DEV)
+
+- User screenshot: scroll tới Related items → title/X mất (fixed trong section vẫn tuột)
+- Script pin `[data-cart-title-bar]` → `document.body` (cùng pattern sticky checkout)
+- z-index cao; nền #fff; re-pin sau cartUpdate
+- Push DEV — chưa LIVE
+
+## 2026-12-13 02:35 — Cart: Shopping Cart + X fixed thật (DEV)
+
+- User clarify: lướt xuống Shopping Cart + X bị mất (sticky trong section cart-items → tuột khi sang footer)
+- Đổi `position: fixed` + spacer giữ chỗ; desktop `top` = announcement+header
+- Revert Subtotal trong sticky checkout đáy (hiểu nhầm)
+- Push DEV — chưa LIVE
+
+## 2026-12-13 02:30 — Cart mobile: Subtotal trong sticky checkout đáy (DEV)
+
+- User: scroll xuống dưới Subtotal bị mất
+- Sticky bar chỉ có Checkout → thêm hàng Subtotal + giá (`data-hulkapps-cart-total`) phía trên nút
+- Tăng padding-bottom body khi sticky hiện
+- Push DEV — chưa LIVE
+
+## 2026-12-13 02:25 — Cart: Shopping Cart + X sticky khi scroll (DEV)
+
+- User: title + X cố định phía trên, lướt xuống không mất
+- CSS sticky title-row: mobile `top:0` (header ẩn); desktop `top: announcement+header`
+- Push DEV — chưa LIVE
+
+## 2026-12-13 02:20 — Cart: ẩn header chỉ mobile (DEV)
+
+- User: ẩn announcement + header trên /cart chỉ mobile; desktop giữ
+- CSS: wrap `display:none` trong `@media (max-width: 749px)`
+- Push DEV — chưa LIVE
+
+## 2026-12-13 02:15 — Cart: Shopping Cart trên expire + X to hơn (DEV)
+
+- User: Shopping Cart lên trên “Your cart will expire…”; nút X to ra tí
+- main-cart-items: title row + X trước expiry banner; X = link về SP đầu tiên (không gift box)
+- CSS: close 4.4rem / svg 2.2rem, stroke-width 2
+- Push DEV — chưa LIVE
+
+## 2026-12-13 02:10 — Revert LIVE + ẩn header trên /cart (DEV)
+
+- User: thôi sửa nhiều; revert về LIVE rồi chỉ ẩn announcement + header (logo/search) trên /cart
+- Pull LIVE #183186358588 → ghi đè local: customily-defer/preview-atc, cart-preview-modal, component-cart-macorner, main-cart-items, theme.liquid
+- GUI only: `body:has(.cart-page-macorner) .shopify-section-group-header-group { display:none }` trong component-cart-macorner.css
+- Push DEV #186878558524 — chưa LIVE
+
+## 2026-12-13 02:00 — Preview cart = đúng preview khách (chờ Customily sync rồi mới rời PDP) (DEV)
+
+- User: Preview trên cart vẫn tên default; 2 fix trước (01:20, 01:30) SAI — test cũ set `input.value` không gõ → Customily render default
+- Root cause thật: navigate /cart ~1.1s, trước khi Customily render → S3 → preview/save → /cart/add (≈3.5s) ⇒ upload bị huỷ, line mất tên + preview + print file
+- Revert hết session/data: fallback (01:20, 01:30) — data: 2MB vỡ iOS, session 1 giá trị lộ sang line khác
+- Fix: ATC chỉ rời PDP khi `readyToLeavePdp()` = Customily props đã merge vào line (hijack /cart/change ok) + S3 inflight = 0; trần 8s. Hijack cập nhật `earlyAddKey` (key đổi khi đổi properties)
+- Cart modal: chỉ đọc preview từ chính line (props → item.image → featured Customily)
+- Check mới `check-cart-preview-personalized.js` (gõ tên bằng bàn phím): lần chạy sạch đo được change 4542ms → nav 4658ms, props có tên gõ, preview URL previews/*.jpeg
+- Shopify 429 "Verifying your connection" khi chạy liên tục → /cart/add fail → đứng ở PDP (đúng: SP chưa vào giỏ)
+- Chưa push LIVE — chờ user
+
+## 2026-12-13 01:30 — Fix Preview cart tên default Stephanie (data: canvas)
+
+- User: Preview trên cart vẫn tên default Stephanie; test chưa?
+- Root cause (diag thật): Customily modal = `data:image` canvas, code bỏ data/blob → early-add không có preview → Liquid stamp catalog Stephanie
+- Fix: stash data: canvas vào session khi mở Preview/ATC; cart modal ưu tiên session personalized hơn catalog stamp
+- Check PASS: `check-cart-preview-customily` (A–E data-url) + `diag-cart-preview-name` (modal isData, không catalog)
+- Thumb cart vẫn product featured (cố ý) — chỉ Preview modal dùng canvas/Customily
+- Chưa push LIVE — chờ user
+
+## 2026-12-13 01:20 — Fix cart Preview = Customily sau early-add (DEV)
+
+- User: vào cart bấm Preview không ra ảnh Customily (ra catalog/Sophia sample)
+- Nguyên nhân: forceEarlyAdd chạy trước khi cache API preview → thiếu `_customily-preview` → Liquid stamp product featured
+- Fix: early-add lấy URL từ remembered modal / DOM / session; stash `myprintsy-pending-preview-url`; cart modal resolve fallback session
+- Check: `check-cart-preview-customily` (+ case D session fallback) + `check-atc-fast-cart`
+- Chưa push LIVE — chờ user
+
+## 2026-12-13 01:10 — Cart: title trên expire + X to hơn (DEV)
+
+- User: Shopping Cart lên trên banner expire; nút X to hơn
+- `main-cart-items.liquid`: title row trước `cart-expiry-banner`
+- `component-cart-macorner.css`: X hit area 3.6→4.4rem, icon 1.6→2.2rem, stroke 2
+- Verify Playwright: title trước banner; close ~44px
+- Chưa push LIVE — chờ user
+
+## 2026-12-13 01:00 — ATC→cart sớm nhất (forceEarlyAdd + arm + cart resume)
+
+- User: vào cart sớm nhất không thiếu SP; vào rồi mới load preview/S3; checkout không miss
+- Flow: `forceEarlyAdd` ngay ATC (~20ms) → chờ S3/FP arm tối đa **2200ms** → `/cart` (www + preview_theme_id) → cart hydrate jobs từ cart attr + resume FP; checkout chặn nếu còn pending
+- Jobs mirror `_myprintsy_production_jobs` cart attributes (survive myshopify→www)
+- Đo DEV tumbler: ATC→add **20–24ms** | ATC→URL **~1.4–1.5s** | tổng UI **~1955ms** (trước ~4.3–5s)
+- Check PASS: `check-atc-fast-cart`, `check-defer-production`, `check-atc-go-cart` (navMs **2030**), `check-checkout-print-ready` (pending→Loading ở cart; ready→checkout)
+- Giới hạn Playwright: S3/FP hits thường 0 trong headless — assert timing/URL/finish.key + checkout gate, không assert item_count
+- Chưa push LIVE — chờ user
+
+## 2026-12-13 00:55 — Đo lại ATC→cart (sau fix navigate)
+
+- ATC→add **1163ms** | ATC→URL **2498ms** | tổng UI **3345ms**
+- Cold `/cart` DCL **~3.7s** (HTML ~141KB) — trang cart nặng
+- Còn room: early-add ngay khi đã có preview cache (không chờ S3 lại); nhẹ HTML cart; `/cart` relative tránh redirect domain
+
+## 2026-12-13 00:50 — ATC→cart nhanh hơn (early-add navigate)
+
+- User: add vào cart tận 4.3s
+- Nguyên nhân: fingerprint poll race — baseline lấy sau early add → đợi hijack/~product-form ~4s
+- Fix: navigate ngay khi `myprintsy-early-add` / product-form cartUpdate (+ event `myprintsy:early-add`)
+- Đo lại: ATC→URL **2490ms** (trước **4313ms**); tổng UI **2878ms** (trước **5065ms**); add **1057ms**
+- Check PASS `check-atc-go-cart.js` (navMs ~3004)
+
+## 2026-12-13 00:45 — Đo load vào /cart (DEV tumbler)
+
+- Cold `/cart`: DCL **3300ms**, UI **3598ms**, TTFB **563ms**, HTML ~141KB
+- ATC→cart: add **1431ms** → URL /cart **4313ms** → UI sau nav **752ms** → tổng ATC→UI **5065ms**
+- Cảm giác lâu chủ yếu = chờ fingerprint/add trước khi navigate (~4.3s), không phải render cart sau nav
+- Script: `scripts/measure-cart-load.js`
+
+## 2026-12-13 00:40 — Checkout chắc print file + S3 xong (DEV)
+
+- User: đảm bảo vào checkout thì print file/preview + S3/CDN đã xong
+- Trước: gate chỉ khi có job session; timeout 25s vẫn cho vào checkout
+- Giờ: luôn check `/cart.js` pending + S3 inflight; resume FP trên cart; timeout → Ở LẠI cart (không checkout)
+- Check PASS `scripts/check-checkout-print-ready.js`: B pending→Loading, không /checkout; A ready→checkout
+- Check defer vẫn PASS (ATC→add ~1072ms)
+- Chưa push LIVE — chờ user
+- Giới hạn: S3 body không resume sau unload PDP — dựa FP resume + flag S3; print URL trên line là điều kiện vào checkout
+
+## 2026-12-13 00:35 — Fix Preview cart = Customily (không auto-open)
+
+- User clarify: bấm Preview trên cart vẫn ra ảnh product; không muốn tự mở khi vào cart
+- Revert auto-open (`myprintsy-open-cart-preview`)
+- Liquid: `data-preview-src` ưu tiên props → `item.image` (Customily) → mới tới product featured
+- JS: click Preview resolve từ `/cart.js` nếu stamp còn product; sync stamp khi load
+- Check PASS `scripts/check-cart-preview-customily.js`: A stamp product→modal Customily; B không props→product; C không auto-open
+- Chưa push LIVE — chờ user
+
+## 2026-12-13 00:25 — Bỏ popup ATC → load nút → /cart (DEV)
+
+- User: ATC nhanh hơn rồi → bỏ cart-notification popup; load trên Add to Cart rồi vào trang cart
+- `customily-preview-atc.js`: `beginAtcGoToCart` (fingerprint gate) thay `openOptimistic`
+- `product-form.js` + `cart-notification.js`: skip popup khi `__myprintsyAtcGoCart`
+- Check PASS `scripts/check-atc-go-cart.js`:
+  - B thiếu required: popup=false, stay PDP
+  - A happy: busyAt **106ms**, vào /cart **4711ms**, popup=false
+- Giới hạn: Playwright `/cart/add` có thể body `{}` — assert URL/UI, không assert số item giỏ
+- Chưa push LIVE — chờ user
+
+## 2026-12-13 00:15 — Cart X back về PDP vừa add (DEV)
+
+- User: trang cart thêm dấu X trên → back product vừa mua
+- `main-cart-items.liquid` + CSS: nút X góc title
+- ATC stash `sessionStorage myprintsy-last-product-url`; click X → URL đó, không có thì fallback line product đầu (không gift box)
+- Check PASS `scripts/check-cart-back-x.js`
+
+## 2026-12-13 00:10 — Add-on Gift Box xuống dưới ATC (DEV)
+
+- User: khi load cho add-on box xuống dưới
+- `sections/main-product.liquid`: chuyển `addon-gift-box` từ trong `variant_picker` → ngay sau `buy_buttons`
+- Tránh box nằm trên ATC khi PDP/Customily load
+
+## 2026-12-12 23:55 — Early ATC: mock S3/CDN + add sớm (DEV)
+
+- User: ATC vẫn load 4–5s (LIVE chưa có defer; DEV còn bottleneck preview+S3+JS)
+- Mở rộng `customily-defer-production.js`:
+  - Mock S3 upload + CDN HEAD/GET (upload S3 chạy nền)
+  - Early `/cart/add.js` ngay sau S3/CDN (~1s) — không chờ ~1.5s JS Customily + FutureProduction
+  - Customily `/cart/add` sau → hijack thành `/cart/change` (tránh duplicate)
+  - FutureProduction vẫn mock + gắn file in sau; Checkout Loading nếu pending
+- Đo tumbler DEV: ATC→`/cart/add` **1080ms** (trước ~4–5s)
+- Check PASS `scripts/check-defer-production.js`
+
+## 2026-12-12 23:44 — Đo lại ATC tumbler (user: còn lâu)
+
+- URL user = LIVE (không preview) → `hasDefer: false`, chưa có bản defer
+- DEV có defer: FutureProduction→`/cart/add` ~**141ms** (mock OK)
+- Bottleneck còn lại sau ATC click (~3.8s trước FutureProduction):
+  - ~1.3s preview/url API → ~1.8s S3 upload ×2 → ~3.0s thumb/preview CDN → 3.8s FutureProduction → 4.0s cart/add
+- Popup optimistic ~0.4s; cảm giác “lâu” = Customily regenerate preview lúc ATC, không phải chờ production
+
+## 2026-12-12 23:45 — Defer file in Customily → gắn trên cart (DEV)
+
+- User: ATC không chờ production; gắn file in trên cart; Checkout loading nếu chưa xong
+- `assets/customily-defer-production.js` (load trước Customily trong `layout/theme.liquid`):
+  - Mock `RequestFutureProductionFile` → ATC `/cart/add` sớm + flag `_myprintsy_production_pending`
+  - Gọi thật API nền → `/cart/change` gắn `_customily-production-url` / eps / personalization-id
+  - Checkout (cart / drawer / notification): nếu pending → `Loading…` tới khi gắn xong (ceiling 25s)
+- Đo tumbler DEV: ATC→`/cart/add` **2993ms** (trước ~3.9–4.7s); FutureProduction→add **436ms** (mock)
+- Check PASS `scripts/check-defer-production.js` (A happy + B Checkout Loading)
+- Giới hạn Playwright: không assert được cart cookie / line sau add
+
+## 2026-12-12 23:30 — Đo thật ATC tumbler → vào cart (DEV)
+
+- Product: mediterranean tumbler variant 53147235156284, Preview rồi ATC
+- Bấm ATC → SP vào cart: **5241ms**
+  - preview URL ~0.8s → upload preview ~2.7s → RequestFutureProductionFile **3.2→3.7s** → `/cart/add` **3.9→4.7s** → cart.js thấy item **5.2s**
+- UI Loading 3s tắt sớm **không** nghĩa là add xong — Customily vẫn ~5s; gate giữ tới fingerprint đổi
+
+## 2026-12-12 23:28 — ATC popup Loading… từ 3s, tắt sớm nếu add xong (DEV)
+
+- User: để loading từ 3s; load xong trước thì tắt sớm
+- `armPendingNavigationGate`: đếm `Loading… 3s → 2s → 1s → Loading…`; add xong → `resetCheckoutCountdownButton` clear ngay
+- Vẫn không navigate khi chưa có cart change (tránh mất SP)
+- Check PASS: mở = `Loading… 3s` (8ms); clear sớm → `Checkout` (0ms)
+
+## 2026-12-12 23:25 — Fix mất SP khi View cart sớm (DEV)
+
+- User ATC tumbler → View cart ngay → /cart không có tumbler (chỉ tree skirt + gift box)
+- Nguyên nhân: unlock View cart trước `/cart/add` → rời PDP abort Customily → mất line
+- Fix: nút hiện label Checkout/View cart ngay; click bị intercept tới khi `cart.js` fingerprint đổi rồi mới navigate
+- Không navigate nếu 20s vẫn chưa add (tránh mất SP)
+- Check PASS: labels sẵn **15ms** + gate ON; click View cart khi chưa add → `waiting=true`, không navigate
+
+## 2026-12-12 23:20 — ATC popup: unlock Checkout/View cart ngay (DEV)
+
+- (reverted navigate-early) — gây mất SP; xem 23:25
+
+## 2026-12-12 23:15 — Cart thumb = featured product (không item.image) + early /cart (DEV)
+
+- User: ảnh cart vẫn ra preview vì Customily ghi đè `item.image`; muốn vào cart sớm, file in chạy ngầm
+- Thumb: `product/variant.featured_image` (main-cart + drawer) — không dùng `item.image`
+- Preview: `data-preview-src` Customily + preload sau paint
+- Early cart: khi `/cart/add` bắt đầu → keepalive + redirect `/cart`; cart poll `sessionStorage myprintsy-atc-pending` tới khi item_count tăng
+- Ceiling: generate file in vẫn phải xong trên PDP trước khi add (rời sớm hơn = abort Customily)
+- Check PASS `scripts/check-cart-thumb-product-image.js`
+
+## 2026-12-12 23:10 — Cart thumb = ảnh product; Preview Customily lazy (DEV)
+
+- User: ATC/cart đừng chờ load preview; ảnh trong cart = product page; bấm Preview mới show; vào cart rồi preload preview sau
+- Lần 1 dùng `item.image` — Customily overwrite → vẫn ra preview (sửa ở 23:15)
+
 ## 2026-12-12 23:05 — LIVE: header Sign in 1 dòng (#183186358588)
 
 - Push LIVE `assets/base.css` (Sign in nowrap)
-- Copy → `myprintsy_github_shopify` + commit + push main
+- Copy → `myprintsy_github_shopify` + commit `2cf6d45` + push main
+- https://github.com/KieuLoc/Myprintsy_Shopify.git
 
 ## 2026-12-12 23:00 — Header “Sign in” 1 dòng (DEV)
 
