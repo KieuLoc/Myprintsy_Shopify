@@ -2604,6 +2604,16 @@ input[type='checkbox'] {
   background: rgba(var(--color-foreground), 0.5);
 }
 
+.header__icon--account {
+  width: auto;
+  min-width: 9.4rem;
+  white-space: nowrap;
+}
+
+.header__icon--account .icon_text {
+  white-space: nowrap;
+}
+
 .header__icon--account shop-user-avatar {
   --shop-avatar-size: 2.8rem;
 }

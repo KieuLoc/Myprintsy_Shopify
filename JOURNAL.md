@@ -1,3 +1,246 @@
+## 2026-12-12 23:05 — LIVE: header Sign in 1 dòng (#183186358588)
+
+- Push LIVE `assets/base.css` (Sign in nowrap)
+- Copy → `myprintsy_github_shopify` + commit + push main
+
+## 2026-12-12 23:00 — Header “Sign in” 1 dòng (DEV)
+
+- User: chữ Sign in bị xuống 2 dòng (Sign / in)
+- Nguyên nhân: `.header__icon` width cố định 9.4rem hẹp hơn icon+text
+- `base.css`: `.header__icon--account { width:auto; white-space:nowrap }` + `.icon_text { white-space:nowrap }`
+- Verify DEV: text rects=1, white-space=nowrap; screenshot `_investigations/header-signin/desktop.png`
+- Push DEV #186878558524
+
+## 2026-12-12 22:55 — Revert DEV = pull LIVE mới nhất (#183186358588 → #186878558524)
+
+- User: header mất lại; yêu cầu pull LIVE về DEV, coi như revert từ đầu
+- `shopify theme pull --theme 183186358588` → `_live_fresh_pull/`
+- Mirror dirs theme (assets/config/layout/locales/sections/snippets/templates) vào workspace
+- `shopify theme push --theme 186878558524 --path _live_fresh_pull` — DEV = LIVE snapshot
+- Giữ local: scripts/, JOURNAL, .cursor, _* — không đụng
+
+## 2026-12-12 22:50 — Khôi phục mobile drawer = LIVE /cart Macorner (DEV)
+
+- User screenshot LIVE `/cart`: expiry, Shopping Cart(N), Preview, Macorner summary (Total/discount/Subtotal), checkout đỏ+khóa, payments — không phải Dawn drawer
+- Mobile CSS full-bleed 100vw + Macorner chrome; ẩn Lunara count/promos/totals/wallets; desktop vẫn ẩn Macorner
+- `cart-drawer.js`: refresh `.cart-drawer__macorner-summary` khi đổi qty
+- `cart-preview-modal.js`: confirm xóa trên mobile drawer + trang `/cart`
+- Check PASS: mobile-live drawer 390/390px checkout rgb(190,41,38) confirm=true; viewport-style mobile #be2926 14px/52px + desktop Lunara
+
+## 2026-12-12 22:45 — ATC drawer giống LIVE: bỏ optimistic + triệt EDD overlay (DEV)
+
+- User: bấm ATC vẫn thấy "Adding to cart…" + khung mờ spinner — không giống LIVE
+- LIVE `cart-drawer.js` không có `openOptimistic`; DEV Customily gọi drawer.openOptimistic → dòng pending kẹt
+- `customily-preview-atc.js`: có `cart-drawer` thì return (chỉ notification còn optimistic)
+- `cart-drawer.js`: xóa openOptimistic/closeOptimistic/clearPending
+- EDD `#edd_cart_loading_overlay`: CSS trong theme.liquid + MutationObserver set display:none !important
+- Check `scripts/check-atc-drawer-like-live.js`
+
+## 2026-12-12 17:15 — Revert mobile cart drawer về LIVE Dawn; desktop Lunara giữ nguyên (DEV)
+
+- User: mobile giữ như LIVE, desktop giữ DEV hiện tại, không sửa mobile thêm
+- Gỡ Macorner mobile khỏi drawer: expiry, Shopping Cart(N), Preview, payments/protection/Keep Shopping, Related, summary Macorner, checkout đỏ+khóa, full-bleed 100vw
+- Mobile CSS = Dawn LIVE (40rem / calc(100vw−3rem)); ẩn count/promos/wallets/Lunara subtotal rows — chỉ Estimated total
+- Qty pill Macorner chỉ `@media min-width:750px`
+- `cart-preview-modal.js`: confirm xóa chỉ trên trang `/cart` (drawer xóa thẳng như LIVE)
+- Chat ẩn khi mở drawer: bỏ; vẫn ẩn trên `/cart` (`.cart-page-macorner`)
+- Check `scripts/check-cart-drawer-mobile-live.js`
+
+## 2026-12-12 16:50 — Ẩn khung mờ + spinner đè Subtotal trên cart (DEV)
+
+- User: không muốn khung mờ mờ + vòng load che Total/Subtotal khi vào cart
+- Nguyên nhân: app Estimated Delivery Days (`edd_zipcode_shared.js` → `#edd_cart_loading_overlay` + `.edd_zip_spin`), không phải theme/Hulk
+- CSS `display:none !important` trong `component-cart-macorner.css` + `component-cart-drawer.css` (thắng inline `display:flex` của app)
+- Check `scripts/check-cart-edd-overlay-hidden.js` — inject overlay như app, assert ẩn trên /cart + drawer
+
+## 2026-12-12 16:00 — Ẩn nút chat đen trên /cart + khi mở cart drawer (DEV)
+
+- User: bubble Shopify Inbox che Subtotal trên cart
+- Trước chỉ ẩn khi `cart-sticky-checkout-visible` → vẫn lộ khi scroll/summary
+- CSS: `body:has(.cart-page-macorner)` và `body:has(cart-drawer.active)` ẩn `#ShopifyChat` / inbox / iframe (macorner + drawer + `theme.liquid` `#myprintsy-shopify-chat`)
+- Pin script chat: khi /cart hoặc drawer `active` thì set `display:none !important`, rời cart thì gỡ lại
+- Check `scripts/check-cart-hide-chat.js` PASS: A /cart display=none; B home block → drawer none → đóng block
+- Pin: chỉ set style khi khác (tránh vòng MutationObserver); watch `.active` trên cart-drawer để gỡ inline khi đóng
+- Related products trong drawer: đã push DEV trước đó; check recs còn dang dở (chưa PASS xong)
+
+## 2026-12-12 12:30 — ATC mở cart drawer ngay (optimistic), không chờ Customily (DEV)
+
+- Đo thật (mobile, DEV): bấm → drawer 5.9s. Customily: preview url 0.9s → upload S3 1.3s → HEAD 2.5s → RequestFutureProductionFile 4.3s → /cart/add 4.9s → drawer 5.9s. Không dời được bước Customily (file in phải gắn vào line item lúc add)
+- Preview drawer vốn đã chỉ tải ảnh Customily khi bấm (data-preview-src), không ảnh hưởng tốc độ
+- `cart-drawer.js`: `openOptimistic()` chèn dòng tạm (ảnh SP, tên, option, qty, giá, "Adding to cart…"), khóa Checkout, tăng tạm "Shopping Cart (N)", mở drawer; `closeOptimistic()` (lỗi / trần 15s) gỡ dòng tạm, mở khóa, trả số đếm, giỏ trống thì đóng drawer + về is-empty; `renderContents` dọn trạng thái chờ
+- PDP readers dùng lại từ `CartNotification.prototype` (main-product nạp `cart-notification.js` khi cart_type=drawer — file chỉ define class); ảnh = `window.myprintsyPdpCartImage` (variant featured → product featured, 300px) = đúng ảnh dòng thật trong drawer → không nháy ảnh
+- `customily-preview-atc.js`: drawer mode gọi `drawer.openOptimistic()` (giữ gate thiếu option bắt buộc); bỏ qua nút ATC trong quick-add-modal (SP khác)
+- `product-form.js`: `finally` chỉ bỏ `is-empty` khi add thành công (trước đó lỗi cũng bỏ → giỏ trống mất empty state)
+- CSS: `.cart-drawer__pending`, `cart-drawer.is-adding` làm mờ tổng + khóa wallets
+- Bug tự bắt: closeOptimistic gọi clearPending trước khi mở khóa → giỏ có hàng + lỗi = Checkout kẹt; đã đổi thứ tự, thêm nhánh E
+- `check-cart-drawer-optimistic.js` PASS (Customily thật, /cart/add mock): A mở 163–170ms, dòng tạm đủ tên + ảnh, checkout khóa → giỏ thật mở khóa; B 422 → gỡ + đóng + is-empty + lỗi PDP; C thiếu tên → không mở; D trần 15s → đóng; E giỏ có hàng + lỗi → mở khóa, giữ mở, đếm 3→2. viewport-style, qty-plus, qty-lag, lunara-atc PASS
+- Lưu ý test: chạy Playwright dồn dập → Shopify/Cloudflare trả 429 cho PDP, Customily không tải; chờ ~5 phút là hết
+
+## 2026-12-12 11:30 — Drawer mobile: đủ các phần của trang /cart LIVE (DEV)
+
+- User gửi ảnh /cart LIVE, chọn: lấy tất cả · Subtotal + Checkout ghim đáy · thùng rác có popup xác nhận
+- `cart-drawer.liquid` (mobile only): banner "Your cart will expire…" (text/10 phút copy từ `templates/cart.json`, snippet không đọc được settings của section), tiêu đề "Shopping Cart (N)" (`data-cart-title-count`, `syncCartTitleCount` có sẵn), nút Preview dưới ảnh (src: customily preview → thumb → ảnh 1400), Payment Methods + Buyer Protection + Keep Shopping trong vùng cuộn (`cart-macorner-sidebar-extras`); nạp `cart-expiry-banner.js` + `cart-preview-modal.js`
+- Fix bug của lượt trước: đổi qty chỉ refresh `.cart-drawer__totals` → summary mobile đứng số cũ. `cart-drawer.js` thêm `.cart-drawer__macorner-summary` vào getSectionsToRender
+- `cart-expiry-banner.js`: cập nhật mọi banner (querySelectorAll; /cart giờ có 2 banner) + guard nạp 2 lần
+- `cart-preview-modal.js`: guard nạp 2 lần; popup xác nhận xóa áp dụng cả `cart-drawer-items` khi `max-width:749px` (desktop drawer vẫn xóa thẳng)
+- CSS: desktop ẩn banner/tiêu đề mobile/Preview/extras (scope `cart-drawer` để thắng macorner css trên /cart); mobile ẩn "Your cart", Preview căn giữa ảnh
+- Check PASS: viewport-style (banner 09:58, Preview mở/đóng + lệch tâm 0px, summary $20.00 USD + title 2 sau +, Keep = 0 request, Remove = qty 0; desktop không hỏi, không hiện phần mobile), qty-plus (sửa bước trash bấm Remove trong popup), qty-lag, lunara-atc (lần 1 timeout mạng, chạy lại pass). Probe /cart: 2 banner cùng 09:59, popup xóa gửi đúng 1 request. Liquid 0 error
+
+## 2026-12-12 10:30 — Cart drawer mobile = giao diện trang /cart LIVE, full màn (DEV)
+
+- User: mobile không phải drawer Dawn cũ, mà giống trang `/cart` LIVE (Macorner) + full màn 100% ngang
+- Snippet mới `cart-macorner-totals.liquid` (Total / Product discount / Order discount / Subtotal / You're saving) — tách nguyên văn từ `main-cart-footer.liquid`, section giờ render snippet (truyền label section settings)
+- `cart-drawer.liquid`: bỏ discount list kiểu cũ, thêm `.cart-macorner-summary.cart-drawer__macorner-summary` (discount code + snippet), icon khóa trong Checkout, link `component-cart-macorner.css` media mobile only
+- CSS mobile: drawer `100vw` (`100%` bị `#CartDrawer` co theo nội dung → 374px), ẩn thead/totals Lunara/tax-note/wallets/badge/promos; item grid 38% ảnh, tên navy, giá 18px đậm; checkout đỏ #be2926 bo 14px viết hoa; pill qty dùng chung 2 viewport (block chuyển ra ngoài media desktop, giữ nguyên rule)
+- Desktop: ẩn summary + icon khóa, còn lại không đổi
+- `check-cart-drawer-viewport-style.js` PASS: mobile 390/390, checkout rgb(190,41,38) 14px/52px, summary #ececec, total #c60c30, pill 128; desktop 0px/52px, không đỏ/không viết hoa/không summary. qty-plus, qty-lag, lunara-atc PASS. /cart + section cart-drawer render 200, 0 Liquid error
+- Giới hạn: Shopify chặn cookie cart với automation → không render được giỏ thật có hàng, test dùng fixture DOM
+
+## 2026-12-12 09:30 — Cart drawer: desktop Lunara, mobile về giao diện cũ (DEV)
+
+- `component-cart-drawer.css` chia 3 khối: logic chung (is-empty, giá mờ khi pending) · mobile `max-width:749px` = CSS drawer LIVE · desktop `min-width:750px` = Lunara
+- Mobile ẩn: badge đếm, free-ship/BMSM, Subtotal + dòng discount mới, wallets; hiện lại discount list kiểu cũ (`.cart-drawer__legacy-discounts` trong `#CartDrawer-Totals`); qty Dawn, checkout bo như cũ, drawer rộng viewport−30
+- Pill qty drawer chuyển từ `component-quantity-macorner.css` sang khối desktop; bỏ link macorner khỏi `cart-drawer.liquid`
+- Checkout desktop chốt đúng cái đang hiển thị (52px, font 1.5rem): rule 64px cũ đã bị selector `.button` đè từ 00:54
+- Check mới `scripts/check-cart-drawer-viewport-style.js` PASS (fail trước push): desktop radius 0 / 52px / pill 128; mobile radius 25px / 47px / drawer 360px; +/−/trash/pending 0.35/empty pass cả 2
+- Snapshot desktop trước/sau push: 0 khác biệt (61 phần tử × 20 thuộc tính, 1280 + 1000px). qty-plus, qty-lag, lunara-atc PASS
+- Test fix: glob `**/cart**` không bắt `/cart/change` → request thật trả giỏ trống; dùng so khớp pathname
+## 2026-12-12 01:22 — Sign in 1 dòng
+
+- Root: `.header__icon` width `9.4rem` quá hẹp cho "Sign in"
+- Fix: account `width:auto` + `.icon_text { white-space: nowrap }`
+## 2026-12-12 01:15 — Siết gap Shop Pay ↔ Apple Pay
+
+- Root: wallet trong closed shadow DOM → `ul` gap không ăn; dùng `--shopify-accelerated-checkout-row-gap: 4px`
+- Check out / ctas gap cũng `4px` cho đồng bộ
+## 2026-12-12 01:03 — Checkout dịch xuống = gap wallet
+
+- `margin-top: 0.8rem` trên Check out + `cart__ctas` gap `0.8rem` (= Shop Pay ↔ Apple Pay)
+## 2026-12-12 00:54 — Checkout vẫn bo: fix ::before/::after
+
+- Root: Dawn `.button` bo qua `::before`/`::after` (`--buttons-radius`), set radius trên nút không đủ
+- Fix: `border-radius: 0 !important` trên button + ::before/::after + wallet [role=button]
+## 2026-12-12 00:36 — Checkout drawer: chữ nhật (border-radius 0)
+
+- `.cart-drawer .cart__checkout-button` bỏ bo góc (0.4rem → 0)
+## 2026-12-12 00:24 — Qty min=1 + empty full-screen mobile
+
+- Minus không về 0: `Math.max(1, min)` trong cart.js; liquid `min="1"` (drawer + cart page)
+- Xóa chỉ qua `cart-remove-button` (thùng rác)
+- Empty drawer mobile: `100dvh`, ẩn footer, center copy/CTA (Lunara)
+## 2026-12-12 00:22 — Checkout button vuông như wallets
+
+- `.cart__checkout-button` `border-radius: 0.4rem` (bỏ pill 999px)
+## 2026-12-12 00:20 — Mobile cart drawer compact (Lunara)
+
+- Drawer full-bleed; thumb 7.2rem vuông; gap/padding siết; title 2 dòng; qty pill nhỏ hơn
+- Chỉ `@media max-width:749px` trong cart-drawer + quantity-macorner
+## 2026-12-12 00:15 — Qty→0 drawer trắng xóa
+
+- Root: `drawer__inner-empty` chỉ Liquid khi cart empty lúc load; qty→0 gắn `is-empty` nhưng không có HTML → trắng
+- Fix: luôn render empty state; CSS ẩn khi có item; JS clear CartItems/Promos khi item_count=0
+## 2026-12-12 00:10 — Qty change không remount Checkout/wallets
+
+- Root: section replace cả `#CartDrawer-Footer` → Shop Pay/PayPal/GPay nhảy
+- Fix: chỉ replace `.cart-drawer__totals`; CTAs giữ nguyên
+## 2026-12-12 00:05 — Mờ cả giá gạch `<s>` khi pending
+
+- `setPricePending` không còn skip thẻ `S` — `$359` gạch mờ giống line/subtotal
+## 2026-12-11 23:58 — Sync giá gạch ngang line (359)
+
+- Root: `syncCartLinePrices` bỏ qua `<s>` → original line ($359.96) không load khi đổi qty
+- Fix: sync cả `original_line_price` (`<s>`) + `final_line_price`; delay 120/400ms thắng Hulk
+## 2026-12-11 23:55 — Giá: mờ cũ → hiện đúng (bỏ nhảy sai)
+
+- Bỏ optimistic Subtotal/line $ (hay nhảy sai vì discount)
+- `setPricePending`: mờ giá cũ lúc chờ `/cart/change`, xong mới hiện $ đúng
+- Qty vẫn nhảy ngay; check assert pending + không đổi $ sớm
+## 2026-12-11 23:50 — Optimistic Subtotal / Estimated total
+
+- (superseded) từng nhảy totals ngay — đổi sang dim-pending vì $ tạm sai khi có discount
+## 2026-12-11 23:45 — Cart drawer qty pill GUI vỡ sau bấm +
+
+- Root: drawer chỉ dính nửa style Macorner (`quantity-popover` màu) + Dawn border → `+` tràn ra ngoài pill
+- Fix: full Macorner pill cho `.cart-drawer quantity-input`; load `component-quantity-macorner.css` trong cart-drawer
+- Push DEV `#186878558524`
+## 2026-12-11 23:35 — Qty +: selftest tử tế + fix đè host
+
+- Selftest `check-cart-drawer-qty-plus.js`: assert 2→3→4→5 instant+sticky; nhánh max=2 không lên; cookie banner ăn click
+- Fix: ghi `input.value` trực tiếp khi bấm +/-; `onCartUpdate` không còn `replaceWith(cart-drawer-items)`; `updateLiveRegions` null-safe
+- Push DEV `#186878558524` `assets/cart.js`
+## 2026-12-11 20:15 — Slide coriander: cụm từ dễ hình dung
+
+- "Add it at the end" → "Sprinkle the leaves on top"
+## 2026-12-11 20:10 — Game guess: câu nháp đổi thành nai
+
+- Ảnh `deer.jpg`; đáp án deer (đúng) / elk / cat / dog. Bỏ dog.jpg
+## 2026-12-11 20:06 — Game guess: bỏ dòng hướng dẫn tiếng Việt ở màn Start
+
+- `guess.html` màn bắt đầu không còn đoạn “Câu đầu là câu nháp…”
+## 2026-12-11 20:05 — Game guess: câu nháp con chó
+
+- `guess.html`: vòng đầu là practice (ảnh chó, dog/cat/bird/fish), không cộng điểm; sau đó mới 6 rau, max vẫn 96
+## 2026-12-11 23:20 — Qty +/- optimistic: số nhảy ngay
+
+- Bấm +/−: `applyOptimisticQuantity` tăng số + badge ngay; line price optimistic
+- `/cart/change` xong mới refresh Footer/Promos/Count + sync giá — không replace CartItems (tránh đè số)
+## 2026-12-11 23:15 — Fix +/- kẹt ở 2 (không lên 3)
+
+- Root: QI dùng `event.target.name` (click icon SVG → nhầm stepDown) + race ignore/change
+- Fix: cart.js capture tự +/− qty + `stopImmediatePropagation`; QI dùng `currentTarget.name`
+## 2026-12-11 23:05 — Fix cart drawer +/- qty lag
+
+- Root: mỗi bấm +/- fire **2×** `cart/change` (click + change debounce) + replace cả `.drawer__inner`
+- Fix: ignore change sau click; update surgical `#CartDrawer-CartItems` / Promos / Footer / Count
+## 2026-12-11 23:00 — Cart drawer: Subtotal + BMSM upsell
+
+- Footer: Subtotal → discount lines → Estimated total (giống mẫu Lunara)
+- Top: BMSM “Add 1 more… save %” chỉ khi cart có type cloak/hoodie/… (cùng list `special-coupon`); tier 2/10 · 3/15 · 4+/20
+## 2026-12-11 22:55 — Cart drawer: fix wallet lệch phải
+
+- Shop Pay/PayPal bị `component-cart.css` (`max-width:36rem` + `justify-content:flex-end`) đẩy phải
+- Override drawer: wallets full-width, `flex:1` đều dưới Check out
+## 2026-12-11 22:50 — Cart drawer: Check out desktop to bự
+
+- `.cart__checkout-button` pill + min-height desktop **6.4rem**, font 1.7rem (giống mẫu Lunara)
+## 2026-12-10 23:45 — DEV: Lunara-style ATC drawer (#186878558524)
+
+- `cart_type=drawer`; collection Choose/quick-add; Customily card → View full details / PDP
+- Drawer: count badge + free-ship bar + checkout/wallets; ATC bridges ưu tiên cart-drawer
+- Check `scripts/check-lunara-atc-drawer.js` PASS: drawer mở **415ms** sau ATC mock; fail ATC drawer không mở; collection 8/8 gate Customily
+- Giới hạn: Playwright `/cart/add` không giữ cookie giỏ — assert UI/timing/request. Chưa push LIVE — xin phép
+## 2026-12-10 23:15 — Probe Lunara Bedding ATC UX (read-only)
+
+- Collection: CTA **Choose** → `dialog.quick-add-modal` (size + qty + ATC) → POST `/cart/add.js` → **theme-drawer** cart
+- Drawer: free-ship + BMSM prompts, line item qty/remove, discount, Checkout + Shop Pay/PayPal/GPay; no “Complete your set”
+- Artifacts: `_investigations/lunara-atc/` (screens + `report2.json`)
+## 2026-12-08 01:30 — SPEAKER-NOTES sync với slide mới
+
+- Cập nhật đủ 14 slide: phrases kitchen, Show Vietnamese, nút game
+## 2026-12-08 01:18 — Green onion: cụm từ đa món
+
+- Giữ trứng rán; phrases: chop / pho / eggs / garnish
+## 2026-12-08 01:13 — Slide món: bỏ "Use it fresh"
+
+- Gỡ cụm Use it fresh khỏi các slide kitchen còn dùng
+## 2026-12-08 01:12 — Slide món: keyword → cụm từ
+
+- 6 slide in the kitchen đổi chips thành phrases dễ nhìn khi nói
+## 2026-12-08 01:05 — Slide vocab: che nghĩa Việt + nút hiện
+
+- 6 slide vocabulary: `.vi` ẩn sẵn, nút Show/Hide Vietnamese
+## 2026-12-08 01:00 — Game guess: điểm = 16 − số ô đã lật
+
+- Đoán đúng sớm điểm cao (lật 1 ô = 15); max cả game 96; sai = 0
+## 2026-12-08 00:52 — Slide thanks: nút vào game
+
+- `index.html` slide cuối thêm CTA `Play guess the herb` → `guess.html`
+## 2026-12-08 00:50 — Game puzzle: 4×4 + auto 1s
+
+- `guess.html`: lưới 4×4, nút Auto every 1s, đáp án chỉ tiếng Anh
+## 2026-12-08 00:45 — Game ôn rau thơm: puzzle lật mảnh
+
+- `teaching-slides/herbs/guess.html` — ảnh lá chia mảnh, lộ dần, 4 đáp án đoán từ
 ## 2026-12-08 00:20 — LIVE: Today's Exclusive sát giá + XMAS26 đỏ (#183186358588)
 
 - No-discount PDP: note ngay dưới $89.99 (2px), XMAS26 `#e50914`; check PASS rồi push LIVE + GitHub
@@ -5,6 +248,10 @@
 
 - Note kéo sát giá sale: đo **2px**. XMAS26 `#e50914` cùng màu giá sale; `20%` giữ đen.
 - Check `scripts/check-pdp-exclusive-note.js` PASS.
+## 2026-12-08 00:20 — Slide rau thơm: bún bò Huế, bỏ bay leaf, hành
+
+- Basil → bún bò Huế; bỏ lá nguyệt quế; chives → green onion (hành)
+- Bỏ dòng Say it trên slide phiên âm; deck còn 14 slide
 ## 2026-12-08 00:10 — Slide rau thơm: húng quế Thái + món Việt + keyword
 
 - Ảnh basil = ảnh user gửi; slide món đổi sang món Việt; công dụng chỉ còn keyword
