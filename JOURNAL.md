@@ -1,3 +1,52 @@
+## 2026-12-13 18:30 — LIVE: ATC go-cart + Preview title z-index (#183186358588)
+
+- Push LIVE: `customily-preview-atc.js`, `product-form.js`, `component-cart-macorner.css`
+- ATC: không popup → Loading → /cart khi cart sẵn; plain PDP aria-disabled fix; Back không bounce
+- Preview: modal trên title bar (hết sáng)
+- GitHub commit + push `main`
+
+## 2026-12-13 18:20 — Cart Preview: title bar hết sáng trên overlay (DEV)
+
+- User: bấm Preview → “Shopping Cart (N)” vẫn sáng trên backdrop
+- Cause: title bar z-index 2147483001 > modal 10000
+- Fix: modal/remove 2147483002; `cart-preview-modal-open` hạ title bar z-index
+- GUI only — push DEV
+
+## 2026-12-13 18:10 — ATC: hết cart trống + Back bounce (DEV)
+
+- Bug1: vào /cart rồi mới hiện SP — finishOk sớm (product-form line cartData / early-add) trước khi cart.js có line
+- Bug2: Back về PDP rồi bị kéo lại /cart — product-form + go-cart double redirect; bfcache resume ATC
+- Fix: chỉ navigate khi cart.js fingerprint đổi; bỏ redirect trong product-form khi go-cart; pageshow persisted → abort
+- Push DEV — chưa LIVE
+
+## 2026-12-13 18:00 — ATC plain PDP: aria-disabled chặn /cart/add (DEV)
+
+- User: gnome bedding ATC không vào cart / chưa load xong sp
+- Cause: capture `beginAtcGoToCart` set `aria-disabled` trước → `product-form` abort submit → không `/cart/add` → ceiling 8s dump `/cart` trống
+- Fix: `setNativeAtcLoading` chỉ `aria-busy` (không aria-disabled); ceiling không đổi cart → `finishFail` ở PDP
+- Check C: gnome bedding assert `/cart/add` + `/cart` <5s
+- Push DEV — chưa LIVE
+
+## 2026-12-13 17:05 — ATC go-cart: hết kẹt Loading lâu (DEV)
+
+- User: Loading… lâu (tree skirt / plain PDP)
+- Cause: race baseline — cartUpdate tới trước khi baseline xong → khóa baseline = cart mới → chờ tới trần 20s
+- Fix: `baselineReady`; add trước baseline → finishOk ngay; non-Customily go trên product-form/`/cart/add` OK; Customily vẫn fingerprint
+- Push DEV — chưa LIVE
+
+## 2026-12-13 16:55 — ATC: bỏ popup → Loading trên nút → /cart (DEV)
+
+- User: không popup View cart/Checkout; Loading 5→1 trên nút ATC; load xong vào /cart; pipeline add giữ nguyên
+- `customily-preview-atc.js`: `beginAtcGoToCart` thay `openOptimistic`; countdown trên ATC; fingerprint gate rồi navigate
+- `cart-notification.js` / `product-form.js` đã skip popup khi `__myprintsyAtcGoCart`
+- Check: `scripts/check-atc-go-cart.js` (A no popup + Loading + /cart; B thiếu option không vào cart)
+- Push DEV — chưa LIVE
+
+## 2026-12-13 03:05 — LIVE: cart header mobile + sticky title/X (#183186358588)
+
+- Push LIVE: `component-cart-macorner.css`, `main-cart-items.liquid`
+- GitHub `15920ab` — https://github.com/KieuLoc/Myprintsy_Shopify
+
 ## 2026-12-13 03:00 — Cart: hết nhân đôi Shopping Cart title (DEV)
 
 - User: dính 2 hàng Shopping Cart + X

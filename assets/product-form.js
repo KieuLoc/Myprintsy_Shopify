@@ -68,14 +68,13 @@ if (!customElements.get('product-form')) {
 
         this.submitButton.setAttribute('aria-disabled', true);
 
-        // Show cart-notification immediately; Customily may still be generating.
-        // Do NOT pass fromUserGesture — early capture already armed; if user X'd, stay closed.
-        if (this.cart && typeof this.cart.openOptimistic === 'function') {
+        // Go-cart ATC: no popup — loading stays on the button until redirect.
+        if (!window.__myprintsyAtcGoCart && this.cart && typeof this.cart.openOptimistic === 'function') {
           this.cart.openOptimistic();
         }
 
-        // Preview ATC: spinner lives in the preview modal — hide PDP spinner.
-        if (fromPreviewAtc) {
+        // Preview ATC without go-cart: spinner was in the modal. Go-cart: keep PDP spinner.
+        if (fromPreviewAtc && !window.__myprintsyAtcGoCart) {
           this.submitButton.classList.remove('loading');
           this.querySelector('.loading__spinner')?.classList.add('hidden');
         } else {
@@ -128,6 +127,10 @@ if (!customElements.get('product-form')) {
               productVariantId: formData.get('id'),
               cartData: response,
             });
+
+            // Go-cart owns /cart redirect after cart.js confirms the line (avoids empty
+            // cart flash + double history that makes Back bounce PDP→cart).
+            if (window.__myprintsyAtcGoCart) return;
 
             if (!this.cart) {
               window.location = window.routes.cart_url;

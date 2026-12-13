@@ -110,19 +110,306 @@
     if (field) unlockNameInputForTyping(field);
   }
 
-  /** Open Dawn cart-notification immediately while Customily finishes generate/add. */
-  function openCartNotificationOptimistic() {
-    // Customily blocks the submit until every required option is answered, so a popup opened
-    // now would sit at "Loading…" until the 15s ceiling. Point at the missing option instead.
+  function cartFingerprint(cart) {
+    return (cart.items || [])
+      .map(function (item) {
+        return item.key + ':' + item.quantity;
+      })
+      .join('|');
+  }
+
+  function paintNativeAtcLabel(text) {
+    document
+      .querySelectorAll(
+        '#customily-cart-btn, button.add_to_cart, product-form .product-form__submit, product-form button[name="add"], form[action*="/cart/add"] button[name="add"], form[action*="/cart/add"] button[type="submit"]'
+      )
+      .forEach(function (btn) {
+        if (!btn) return;
+        if (!btn.dataset.myprintsyAtcHtml) btn.dataset.myprintsyAtcHtml = btn.innerHTML;
+        btn.textContent = text;
+      });
+  }
+
+  function setNativeAtcLoading(isLoading, labelText) {
+    document
+      .querySelectorAll(
+        '#customily-cart-btn, button.add_to_cart, product-form .product-form__submit, product-form button[name="add"], form[action*="/cart/add"] button[name="add"], form[action*="/cart/add"] button[type="submit"]'
+      )
+      .forEach(function (btn) {
+        if (!btn) return;
+        if (isLoading) {
+          // aria-busy only — product-form.onSubmitHandler aborts when aria-disabled=true,
+          // and capture-phase beginAtcGoToCart runs before that submit. Setting disabled
+          // here killed /cart/add on plain (non-Customily) PDPs.
+          btn.setAttribute('aria-busy', 'true');
+          btn.classList.add('loading');
+          btn.classList.add('is-loading');
+          if (!btn.dataset.myprintsyAtcHtml) btn.dataset.myprintsyAtcHtml = btn.innerHTML;
+          if (labelText) btn.textContent = labelText;
+        } else {
+          btn.removeAttribute('aria-busy');
+          btn.classList.remove('loading');
+          btn.classList.remove('is-loading');
+          if (btn.dataset.myprintsyAtcHtml) {
+            btn.innerHTML = btn.dataset.myprintsyAtcHtml;
+            delete btn.dataset.myprintsyAtcHtml;
+          }
+        }
+      });
+    const spin = document.querySelector('product-form .loading__spinner');
+    if (spin) {
+      if (isLoading) spin.classList.remove('hidden');
+      else spin.classList.add('hidden');
+    }
+  }
+
+  function goToCartPage() {
+    try {
+      const id = new URLSearchParams(window.location.search).get('preview_theme_id');
+      if (id && /myshopify\.com$/i.test(location.hostname)) {
+        window.location.href = 'https://www.myprintsy.com/cart?preview_theme_id=' + encodeURIComponent(id);
+        return;
+      }
+      if (id) {
+        window.location.href = '/cart?preview_theme_id=' + encodeURIComponent(id);
+        return;
+      }
+    } catch (_) {}
+    window.location.href = (window.routes && window.routes.cart_url) || '/cart';
+  }
+
+  function isCustomilyPdp() {
+    return !!document.querySelector(
+      '.customily_option, #customily-root, [class*="customily_option"], product-info[data-load-customily="true"]'
+    );
+  }
+
+  function isFullCartPayload(cart) {
+    return !!(cart && Array.isArray(cart.items));
+  }
+
+  /**
+   * No popup: Loading… 5→1 on ATC → /cart only after cart.js shows a new line.
+   * Non-Customily: product-form / /cart/add OK then confirm via cart.js fingerprint.
+   * Customily: fingerprint only (early-add/product-form fire before personalization lands).
+   * @returns {boolean} false if a required option is still missing
+   */
+  function beginAtcGoToCart() {
     const missing = findIncompleteRequiredOption();
     if (missing) {
       focusRequiredOption(missing);
-      return;
+      return false;
+    }
+    if (window.__myprintsyAtcGoCart) return true;
+
+    window.__myprintsyAtcGoCart = true;
+    setNativeAtcLoading(true, 'Loading… 5s');
+
+    let done = false;
+    let baseline = '';
+    let baselineReady = false;
+    let queuedCart = null;
+    let unsubError = null;
+    let unsubUpdate = null;
+    let countdownTimer = null;
+    let tickTimer = null;
+    let pageshowAbort = null;
+    const started = Date.now();
+    const customily = isCustomilyPdp();
+    // Customily render+add ~3–7s; plain PDP should be <2s. Ceiling avoids stuck Loading…
+    const maxMs = customily ? 12000 : 8000;
+
+    let left = 5;
+    function tickCountdown() {
+      if (done) return;
+      if (left > 0) {
+        paintNativeAtcLabel('Loading… ' + left + 's');
+        left -= 1;
+        countdownTimer = window.setTimeout(tickCountdown, 1000);
+        return;
+      }
+      paintNativeAtcLabel('Loading…');
+      countdownTimer = null;
+    }
+    tickCountdown();
+
+    function cleanupSubs() {
+      if (typeof unsubError === 'function') unsubError();
+      if (typeof unsubUpdate === 'function') unsubUpdate();
+      unsubError = null;
+      unsubUpdate = null;
+      if (countdownTimer) {
+        window.clearTimeout(countdownTimer);
+        countdownTimer = null;
+      }
+      if (tickTimer) {
+        window.clearTimeout(tickTimer);
+        tickTimer = null;
+      }
+      if (pageshowAbort) {
+        window.removeEventListener('pageshow', pageshowAbort);
+        pageshowAbort = null;
+      }
+      if (window.__myprintsyAtcGoCartAbort === finishFail) {
+        window.__myprintsyAtcGoCartAbort = null;
+      }
+      if (window.__myprintsyAtcGoCartFinishOk === finishOk) {
+        window.__myprintsyAtcGoCartFinishOk = null;
+      }
+      if (window.__myprintsyAtcGoCartOnCart === onCartMaybeReady) {
+        window.__myprintsyAtcGoCartOnCart = null;
+      }
     }
 
-    const cart = document.querySelector('cart-notification');
-    if (!cart || typeof cart.openOptimistic !== 'function') return;
-    cart.openOptimistic({ fromUserGesture: true });
+    function finishOk() {
+      if (done) return;
+      done = true;
+      cleanupSubs();
+      goToCartPage();
+    }
+
+    function finishFail() {
+      if (done) return;
+      done = true;
+      cleanupSubs();
+      window.__myprintsyAtcGoCart = false;
+      setNativeAtcLoading(false);
+    }
+
+    // Back/bfcache restore of PDP must not resume a pending redirect to /cart.
+    window.__myprintsyAtcGoCartAbort = finishFail;
+    window.__myprintsyAtcGoCartFinishOk = finishOk;
+    pageshowAbort = function (event) {
+      if (event && event.persisted) finishFail();
+    };
+    window.addEventListener('pageshow', pageshowAbort);
+
+    function onCartMaybeReady(cart) {
+      if (done) return;
+      // product-form publishes the /cart/add line object (no .items) — ignore, wait for cart.js.
+      if (!isFullCartPayload(cart)) return;
+      const next = cartFingerprint(cart);
+      if (!baselineReady) {
+        queuedCart = cart;
+        return;
+      }
+      // Empty baseline ("") must still count — `baseline &&` would skip first add to empty cart.
+      if (next !== baseline) {
+        finishOk();
+        return;
+      }
+    }
+
+    window.__myprintsyAtcGoCartOnCart = onCartMaybeReady;
+
+    if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
+      unsubError = subscribe(PUB_SUB_EVENTS.cartError, function () {
+        finishFail();
+      });
+      unsubUpdate = subscribe(PUB_SUB_EVENTS.cartUpdate, function () {
+        if (done) return;
+        // Always re-check full cart.js — never trust line-shaped cartData or early-add alone.
+        fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' })
+          .then(function (r) {
+            return r.json();
+          })
+          .then(onCartMaybeReady)
+          .catch(function () {});
+      });
+    }
+
+    // /cart/add|change OK → re-read cart.js.
+    // Plain PDP: add 200 → go (Set-Cookie already applied; waiting fingerprint breaks Playwright).
+    // Customily: fingerprint only (personalization often on a later /cart/change).
+    if (typeof window.fetch === 'function' && !window.__myprintsyAtcGoCartFetchPatched) {
+      window.__myprintsyAtcGoCartFetchPatched = true;
+      const origFetch = window.fetch;
+      window.fetch = function () {
+        const args = arguments;
+        const req = args[0];
+        const url = typeof req === 'string' ? req : req && req.url;
+        return origFetch.apply(this, args).then(function (res) {
+          try {
+            if (
+              window.__myprintsyAtcGoCart &&
+              res &&
+              res.ok &&
+              url &&
+              /\/cart\/(add|change)(\.js)?(\?|$)/i.test(String(url))
+            ) {
+              const isAdd = /\/cart\/add(\.js)?(\?|$)/i.test(String(url));
+              window.setTimeout(function () {
+                const isCustomilyNow = !!document.querySelector(
+                  '.customily_option, #customily-root, [class*="customily_option"], product-info[data-load-customily="true"]'
+                );
+                if (isAdd && !isCustomilyNow && typeof window.__myprintsyAtcGoCartFinishOk === 'function') {
+                  window.__myprintsyAtcGoCartFinishOk();
+                  return;
+                }
+                origFetch
+                  .call(window, '/cart.js', { credentials: 'same-origin', cache: 'no-store' })
+                  .then(function (r) {
+                    return r.json();
+                  })
+                  .then(function (cart) {
+                    if (typeof window.__myprintsyAtcGoCartOnCart === 'function') {
+                      window.__myprintsyAtcGoCartOnCart(cart);
+                    }
+                  })
+                  .catch(function () {});
+              }, 50);
+            }
+          } catch (_) {}
+          return res;
+        });
+      };
+    }
+
+    function tick() {
+      if (done) return;
+      fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (cart) {
+          if (done) return;
+          onCartMaybeReady(cart);
+          if (done) return;
+          if (Date.now() - started >= maxMs) {
+            const next = isFullCartPayload(cart) ? cartFingerprint(cart) : baseline;
+            if (baselineReady && next !== baseline) finishOk();
+            else finishFail();
+            return;
+          }
+          tickTimer = window.setTimeout(tick, 150);
+        })
+        .catch(function () {
+          if (done) return;
+          if (Date.now() - started >= maxMs) finishFail();
+          else tickTimer = window.setTimeout(tick, 300);
+        });
+    }
+
+    fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (cart) {
+        if (done) return;
+        baseline = cartFingerprint(cart);
+        baselineReady = true;
+        if (queuedCart) onCartMaybeReady(queuedCart);
+        queuedCart = null;
+        tick();
+      })
+      .catch(function () {
+        baselineReady = true;
+        if (queuedCart) onCartMaybeReady(queuedCart);
+        queuedCart = null;
+        tick();
+      });
+
+    return true;
   }
 
   function closePreviewModal(modal) {
@@ -262,41 +549,15 @@
       event.stopPropagation();
       if (atc.getAttribute('aria-busy') === 'true') return;
 
-      // Optimistic: show cart-notification + close preview immediately (ATC still runs).
-      setPreviewAtcLoading(atc, true);
+      // No popup: Loading on PDP ATC → /cart when add lands.
       window.__myprintsyFromPreviewAtc = true;
       document.documentElement.classList.add('myprintsy-preview-atc-inflight');
-      openCartNotificationOptimistic();
-      closePreviewModal(modal);
-
-      let cleared = false;
-      let unsubError = null;
-      let unsubUpdate = null;
-
-      function clearPreviewLoading() {
-        if (cleared) return;
-        cleared = true;
+      if (!beginAtcGoToCart()) {
         window.__myprintsyFromPreviewAtc = false;
         document.documentElement.classList.remove('myprintsy-preview-atc-inflight');
-        setPreviewAtcLoading(atc, false);
-        if (typeof unsubError === 'function') unsubError();
-        if (typeof unsubUpdate === 'function') unsubUpdate();
+        return;
       }
-
-      if (typeof subscribe === 'function' && typeof PUB_SUB_EVENTS !== 'undefined') {
-        unsubError = subscribe(PUB_SUB_EVENTS.cartError, function () {
-          clearPreviewLoading();
-          const cart = document.querySelector('cart-notification');
-          if (cart && typeof cart.closeOptimistic === 'function') cart.closeOptimistic();
-        });
-        unsubUpdate = subscribe(PUB_SUB_EVENTS.cartUpdate, function () {
-          clearPreviewLoading();
-        });
-      }
-
-      window.setTimeout(function () {
-        clearPreviewLoading();
-      }, 15000);
+      closePreviewModal(modal);
       triggerAddToCart();
     });
 
@@ -542,9 +803,8 @@
     }, 0);
   });
 
-  // Optimistic cart-notification as soon as user taps Customily / theme ATC (capture).
-  // Customily/option apps can swallow the click (required option untouched) — then no submit
-  // and no /cart/add ever come; cart-notification's hang ceiling closes the popup.
+  // ATC → Loading on button → /cart (no cart-notification popup).
+  // Capture: run before Customily swallows click when a required option is missing.
   document.addEventListener(
     'click',
     function (event) {
@@ -555,7 +815,7 @@
       if (atcBtn.closest('.myprintsy-customily-preview-actions')) return; // handled in buildActions
       if (atcBtn.disabled || atcBtn.getAttribute('aria-disabled') === 'true') return;
       if (atcBtn.getAttribute('aria-busy') === 'true') return;
-      openCartNotificationOptimistic();
+      beginAtcGoToCart();
     },
     true
   );

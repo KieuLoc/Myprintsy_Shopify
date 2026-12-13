@@ -303,11 +303,11 @@ body > .cart-page-macorner__title-row .underlined-link,
   display: block;
 }
 
-/* Cart product preview modal */
+/* Cart product preview modal — above pinned Shopping Cart title (2147483001) */
 .cart-preview-modal {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 2147483002;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -428,6 +428,11 @@ body.cart-preview-modal-open {
   overflow: hidden;
 }
 
+/* Title bar must dim under preview/remove overlay (was glowing above z-index 10000). */
+body.cart-preview-modal-open > [data-cart-title-bar] {
+  z-index: 1 !important;
+}
+
 @media screen and (max-width: 749px) {
   .cart-preview-modal__dialog {
     width: min(100%, 42rem);
@@ -441,11 +446,11 @@ body.cart-preview-modal-open {
   }
 }
 
-/* Cart remove confirm modal */
+/* Cart remove confirm modal — same stack as preview */
 .cart-remove-modal {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: 2147483002;
   display: flex;
   align-items: center;
   justify-content: center;
