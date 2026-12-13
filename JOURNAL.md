@@ -1,3 +1,15 @@
+## 2026-12-13 23:45 — LIVE: BMSM banner Sofa Cover (#183186358588)
+
+- Push LIVE: `snippets/free-shipping-callout.liquid` (+ `sofa cover` vào bmsm_types)
+- GitHub commit + push `main`
+
+## 2026-12-13 23:40 — BMSM banner: thêm Sofa Cover (DEV)
+
+- User: mọi SP product type Sofa Cover hiện Buy More Save More (2/10%, 3/15%, 4+/20%)
+- `free-shipping-callout.liquid`: thêm `sofa cover` vào `bmsm_types`
+- Check: `scripts/diag-sofa-bmsm.js`
+- Push DEV — chưa LIVE
+
 ## 2026-12-13 18:30 — LIVE: ATC go-cart + Preview title z-index (#183186358588)
 
 - Push LIVE: `customily-preview-atc.js`, `product-form.js`, `component-cart-macorner.css`
