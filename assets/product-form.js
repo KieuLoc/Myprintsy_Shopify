@@ -64,23 +64,16 @@ if (!customElements.get('product-form')) {
         this.handleErrorMessage();
         this.error = false;
 
-        const fromPreviewAtc = Boolean(window.__myprintsyFromPreviewAtc);
-
         this.submitButton.setAttribute('aria-disabled', true);
 
-        // Go-cart ATC: no popup — loading stays on the button until redirect.
-        if (!window.__myprintsyAtcGoCart && this.cart && typeof this.cart.openOptimistic === 'function') {
-          this.cart.openOptimistic();
-        }
+        // Old cart-notification popup disabled — ATC is Loading on button → /cart only.
+        // if (!window.__myprintsyAtcGoCart && this.cart && typeof this.cart.openOptimistic === 'function') {
+        //   this.cart.openOptimistic();
+        // }
 
-        // Preview ATC without go-cart: spinner was in the modal. Go-cart: keep PDP spinner.
-        if (fromPreviewAtc && !window.__myprintsyAtcGoCart) {
-          this.submitButton.classList.remove('loading');
-          this.querySelector('.loading__spinner')?.classList.add('hidden');
-        } else {
-          this.submitButton.classList.add('loading');
-          this.querySelector('.loading__spinner')?.classList.remove('hidden');
-        }
+        // Keep PDP spinner while go-cart / add runs.
+        this.submitButton.classList.add('loading');
+        this.querySelector('.loading__spinner')?.classList.remove('hidden');
 
         const config = fetchConfig('javascript');
         config.headers['X-Requested-With'] = 'XMLHttpRequest';
@@ -128,30 +121,33 @@ if (!customElements.get('product-form')) {
               cartData: response,
             });
 
-            // Go-cart owns /cart redirect after cart.js confirms the line (avoids empty
-            // cart flash + double history that makes Back bounce PDP→cart).
+            // Go-cart owns /cart redirect. Never open old cart-notification popup.
             if (window.__myprintsyAtcGoCart) return;
 
-            if (!this.cart) {
-              window.location = window.routes.cart_url;
-              return;
-            }
+            // Fallback if go-cart did not start: hard navigate — no popup.
+            window.location = window.routes.cart_url;
+            return;
 
-            const quickAddModal = this.closest('quick-add-modal');
-            if (quickAddModal) {
-              document.body.addEventListener(
-                'modalClosed',
-                () => {
-                  setTimeout(() => {
-                    this.cart.renderContents(response);
-                  });
-                },
-                { once: true }
-              );
-              quickAddModal.hide(true);
-            } else {
-              this.cart.renderContents(response);
-            }
+            // Old popup path (disabled):
+            // if (!this.cart) {
+            //   window.location = window.routes.cart_url;
+            //   return;
+            // }
+            // const quickAddModal = this.closest('quick-add-modal');
+            // if (quickAddModal) {
+            //   document.body.addEventListener(
+            //     'modalClosed',
+            //     () => {
+            //       setTimeout(() => {
+            //         this.cart.renderContents(response);
+            //       });
+            //     },
+            //     { once: true }
+            //   );
+            //   quickAddModal.hide(true);
+            // } else {
+            //   this.cart.renderContents(response);
+            // }
           })
           .then(() => {
             if (typeof addGiftWrapping === 'function') {

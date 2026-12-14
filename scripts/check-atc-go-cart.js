@@ -1,9 +1,12 @@
-﻿/**
+/**
  * ATC → không popup → loading trên ATC → vào /cart sau khi cart đổi.
  * A (happy): đủ option → không mở cart-notification → navigate /cart
  * B (fail): thiếu required "Add Box" → không vào /cart, không mở popup
  * C (plain): gnome bedding /cart/add + /cart nhanh
  * D (bfcache): pageshow persisted abort go-cart
+ * E: Back after success clears stuck Loading
+ * F: Back + stale aria-disabled → ATC lại vẫn go-cart (không popup cũ)
+ * G: gọi open()/openOptimistic trực tiếp cũng không mở popup (luồng cũ disabled)
  *
  *   node scripts/check-atc-go-cart.js
  *
@@ -222,7 +225,7 @@ async function prep(page, { tickBox }) {
     await page.close();
   }
 
-  // --- D: bfcache pageshow abort ---
+  // --- D: bfcache pageshow abort (in-flight) ---
   {
     const plainUrl = `${BASE}/products/gnome-charm-3-piece-quilted-bedding-set-ncu0dk10364?variant=67672825528636&preview_theme_id=${THEME}`;
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
@@ -248,11 +251,149 @@ async function prep(page, { tickBox }) {
     const after = await page.evaluate(() => ({
       goCart: !!window.__myprintsyAtcGoCart,
       path: location.pathname,
+      label: (document.querySelector('.product-form__submit')?.textContent || '').trim(),
     }));
     console.log('D pageshow-abort', { before, after });
     assert.ok(before, 'D: ATC phải bật go-cart trước pageshow');
     assert.strictEqual(after.goCart, false, `D: pageshow persisted phải tắt go-cart (goCart=${after.goCart})`);
+    assert.ok(!/Loading/i.test(after.label), `D: nút không được còn Loading (got "${after.label}")`);
     assert.ok(/\/products\//.test(after.path), `D: phải ở lại PDP (path=${after.path})`);
+    await page.close();
+  }
+
+  // --- E: Back after go-cart success (abort đã cleanup, nút vẫn Loading…) ---
+  {
+    const plainUrl = `${BASE}/products/gnome-charm-3-piece-quilted-bedding-set-ncu0dk10364?variant=67672825528636&preview_theme_id=${THEME}`;
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+    await page.addInitScript(HIDE_OVERLAY);
+    await page.goto(plainUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForTimeout(3000);
+
+    const before = await page.evaluate(() => {
+      const btn = document.querySelector('.product-form__submit, product-form [name="add"]');
+      if (!btn) return null;
+      if (!btn.dataset.myprintsyAtcHtml) btn.dataset.myprintsyAtcHtml = btn.innerHTML;
+      btn.setAttribute('aria-busy', 'true');
+      btn.classList.add('loading', 'is-loading');
+      btn.textContent = 'Loading…';
+      window.__myprintsyAtcGoCart = false;
+      window.__myprintsyAtcGoCartAbort = null;
+      return (btn.textContent || '').trim();
+    });
+    assert.ok(/Loading/i.test(before || ''), `E: fixture Loading trước pageshow, got "${before}"`);
+
+    await page.evaluate(() => {
+      const ev = new Event('pageshow');
+      Object.defineProperty(ev, 'persisted', { value: true });
+      window.dispatchEvent(ev);
+    });
+    await page.waitForTimeout(200);
+
+    const after = await page.evaluate(() => {
+      const btn = document.querySelector('.product-form__submit, product-form [name="add"]');
+      return {
+        label: (btn?.textContent || '').trim(),
+        busy: btn?.getAttribute('aria-busy'),
+        goCart: !!window.__myprintsyAtcGoCart,
+      };
+    });
+    console.log('E back-after-ok', { before, after });
+    assert.ok(!/Loading/i.test(after.label), `E: Back phải gỡ Loading (got "${after.label}")`);
+    assert.ok(after.busy !== 'true', `E: aria-busy phải tắt (got ${after.busy})`);
+    assert.strictEqual(after.goCart, false, 'E: goCart flag phải false');
+    await page.close();
+  }
+
+  // --- F: Back + aria-disabled sót → ATC lần 2 phải go-cart, không mở popup ---
+  {
+    const plainUrl = `${BASE}/products/gnome-charm-3-piece-quilted-bedding-set-ncu0dk10364?variant=67672825528636&preview_theme_id=${THEME}`;
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+    await page.addInitScript(HIDE_OVERLAY);
+    await page.goto(plainUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForTimeout(3000);
+
+    await page.evaluate(() => {
+      const btn = document.querySelector('.product-form__submit, product-form [name="add"]');
+      if (!btn) return;
+      btn.setAttribute('aria-disabled', 'true');
+      btn.setAttribute('aria-busy', 'true');
+      btn.textContent = 'Loading…';
+      window.__myprintsyAtcGoCart = true;
+      window.__myprintsyAtcGoCartAbort = null;
+      const ev = new Event('pageshow');
+      Object.defineProperty(ev, 'persisted', { value: true });
+      window.dispatchEvent(ev);
+    });
+    await page.waitForTimeout(150);
+
+    // Hold add so we can assert go-cart started without leaving PDP immediately.
+    await page.route('**/cart/add*', async (route) => {
+      await new Promise((r) => setTimeout(r, 8000));
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ key: 'x:1', id: 1, quantity: 1, variant_id: 1 }),
+      });
+    });
+
+    const afterClick = await page.evaluate(() => {
+      let popup = false;
+      const n = document.getElementById('cart-notification');
+      const iv = setInterval(() => {
+        if (n && n.classList.contains('active')) popup = true;
+      }, 50);
+      document.querySelector('.product-form__submit, product-form [name="add"], #customily-cart-btn')?.click();
+      const started = !!window.__myprintsyAtcGoCart;
+      const label = (document.querySelector('.product-form__submit')?.textContent || '').trim();
+      setTimeout(() => clearInterval(iv), 1500);
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          resolve({
+            started,
+            label,
+            popup: popup || !!(n && n.classList.contains('active')),
+            path: location.pathname,
+            disabled: document.querySelector('.product-form__submit')?.getAttribute('aria-disabled'),
+          });
+        }, 1600);
+      });
+    });
+    console.log('F back-retry-gocart', afterClick);
+    assert.ok(afterClick.started, 'F: ATC sau Back phải bật go-cart');
+    assert.ok(/Loading/i.test(afterClick.label), `F: phải hiện Loading (got "${afterClick.label}")`);
+    assert.strictEqual(afterClick.popup, false, `F: không được mở popup cũ (popup=${afterClick.popup})`);
+    assert.ok(/\/products\//.test(afterClick.path), `F: chưa navigate trong cửa sổ assert (path=${afterClick.path})`);
+    await page.close();
+  }
+
+  // --- G: old popup APIs are hard-disabled ---
+  {
+    const plainUrl = `${BASE}/products/gnome-charm-3-piece-quilted-bedding-set-ncu0dk10364?variant=67672825528636&preview_theme_id=${THEME}`;
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+    await page.addInitScript(HIDE_OVERLAY);
+    await page.goto(plainUrl, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForTimeout(2500);
+
+    const g = await page.evaluate(() => {
+      window.__myprintsyAtcGoCart = false;
+      const cart = document.querySelector('cart-notification');
+      if (!cart) return { hasCart: false };
+      if (typeof cart.openOptimistic === 'function') cart.openOptimistic({ fromUserGesture: true });
+      if (typeof cart.open === 'function') cart.open();
+      if (typeof cart.renderContents === 'function') {
+        cart.renderContents({ key: 'x:1', id: 1, quantity: 1, variant_id: 1 });
+      }
+      const n = document.getElementById('cart-notification');
+      return {
+        hasCart: true,
+        active: !!(n && n.classList.contains('active')),
+        bodyOpen: document.body.classList.contains('cart-notification-open'),
+      };
+    });
+    console.log('G popup-disabled', g);
+    assert.ok(g.hasCart, 'G: cần cart-notification element');
+    assert.strictEqual(g.active, false, `G: open() không được active (active=${g.active})`);
+    assert.strictEqual(g.bodyOpen, false, `G: body không được cart-notification-open`);
     await page.close();
   }
 

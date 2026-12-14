@@ -42,6 +42,11 @@ class CartNotification extends HTMLElement {
   }
 
   open() {
+    // DISABLED: old "Item has been added" popup — ATC is Loading → /cart only.
+    // Restore body below if we ever bring the popup back.
+    return;
+    // ATC go-cart flow: skip popup, redirect handled elsewhere.
+    if (window.__myprintsyAtcGoCart) return;
     this.mountModalToBody();
     this.bindCartAnchor();
     this.placeBesideCartIcon();
@@ -206,32 +211,55 @@ class CartNotification extends HTMLElement {
   }
 
   /**
-   * Count down 5→1 then "Loading…" until /cart/add succeeds (renderContents) or fails.
-   * Hitting 0 never unlocks Checkout / View cart.
+   * Loading… 3s → 2s → 1s → Loading… until /cart/add lands.
+   * Add xong sớm → resetCheckoutCountdownButton() tắt loading ngay.
+   * Clicks vẫn chờ fingerprint đổi trước khi navigate (tránh mất SP).
    */
   startCheckoutCountdown() {
+    this.armPendingNavigationGate();
+  }
+
+  armPendingNavigationGate() {
     const btn = this.getCheckoutButton();
-    if (!btn) return;
+    const view = this.getViewCartButton();
+    if (!btn && !view) return;
 
     this.clearCheckoutCountdownTimer();
     this.clearCheckoutHangTimer();
     this._checkoutGateUntilAdd = true;
-    if (!btn.dataset.myprintsyCheckoutLabel) {
-      btn.dataset.myprintsyCheckoutLabel = (btn.textContent || 'Checkout').replace(/\s+/g, ' ').trim();
-    }
-    if (!btn.dataset.myprintsyCheckoutHref) {
-      btn.dataset.myprintsyCheckoutHref = btn.getAttribute('href') || '/checkout';
+    this._waitingNav = false;
+
+    if (btn) {
+      if (!btn.dataset.myprintsyCheckoutLabel) {
+        btn.dataset.myprintsyCheckoutLabel = (btn.textContent || 'Checkout').replace(/\s+/g, ' ').trim();
+      }
+      if (!btn.dataset.myprintsyCheckoutHref) {
+        btn.dataset.myprintsyCheckoutHref = btn.getAttribute('href') || '/checkout';
+      }
+      // Keep href in dataset for post-unlock; hide live href while loading.
+      btn.removeAttribute('href');
+      btn.setAttribute('aria-disabled', 'true');
+      btn.style.pointerEvents = 'none';
+      btn.style.opacity = '0.75';
+      btn.style.cursor = 'wait';
     }
 
-    btn.removeAttribute('href');
-    btn.setAttribute('aria-disabled', 'true');
-    btn.style.pointerEvents = 'none';
-    btn.style.opacity = '0.75';
-    btn.style.cursor = 'wait';
-    this.setActionButtonsBusy(true);
+    if (view) {
+      if (!view.dataset.myprintsyViewCartHref) {
+        view.dataset.myprintsyViewCartHref = view.getAttribute('href') || '/cart';
+      }
+      view.removeAttribute('href');
+      view.setAttribute('aria-disabled', 'true');
+      view.style.pointerEvents = 'none';
+      view.style.opacity = '0.75';
+      view.style.cursor = 'wait';
+    }
 
-    let left = 5;
+    // Loading… 3 → 2 → 1 → Loading… (add xong sớm thì clear timer trong reset).
+    let left = 3;
     const paint = () => {
+      if (!this._checkoutGateUntilAdd) return;
+      if (!btn) return;
       if (left > 0) {
         btn.textContent = `Loading… ${left}s`;
         left -= 1;
@@ -242,14 +270,101 @@ class CartNotification extends HTMLElement {
       this._checkoutCountdownTimer = null;
     };
     paint();
+
+    this.ensurePendingNavListeners();
     this.startCartWatch();
 
-    // ponytail: 15s hang ceiling; unlock if cart already changed, else close popup.
+    // ponytail: 20s hang — keep gate; click still waits for real cart change.
     this._checkoutHangTimer = window.setTimeout(() => {
       this._checkoutHangTimer = null;
       if (!this._checkoutGateUntilAdd) return;
       this.finishCheckoutGateFromCart(true);
-    }, 15000);
+    }, 20000);
+  }
+
+  ensurePendingNavListeners() {
+    if (this._pendingNavBound || !this.notification) return;
+    this._pendingNavBound = true;
+    this.notification.addEventListener(
+      'click',
+      (event) => {
+        if (!this._checkoutGateUntilAdd) return;
+        const checkout = event.target.closest('#cart-notification-button');
+        const viewCart = event.target.closest('#cart-notification-view-cart');
+        if (!checkout && !viewCart) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const dest = checkout
+          ? checkout.dataset.myprintsyCheckoutHref || '/checkout'
+          : viewCart.dataset.myprintsyViewCartHref || viewCart.getAttribute('href') || '/cart';
+        this.waitForAddThenGo(dest, checkout || viewCart);
+      },
+      true
+    );
+  }
+
+  waitForAddThenGo(dest, el) {
+    if (this._waitingNav) return;
+    this._waitingNav = true;
+    this._pendingNavDest = dest;
+    if (el) {
+      el.style.cursor = 'wait';
+      el.style.opacity = '0.75';
+    }
+    const started = Date.now();
+    const maxMs = 20000;
+
+    const finishOk = () => {
+      this._waitingNav = false;
+      this._pendingNavDest = '';
+      this.resetCheckoutCountdownButton();
+      window.location.href = dest;
+    };
+
+    const finishStuck = () => {
+      // Never navigate without a confirmed cart change — that dropped the tumbler line.
+      this._waitingNav = false;
+      this._pendingNavDest = '';
+      if (el) {
+        el.style.cursor = '';
+        el.style.opacity = '';
+      }
+    };
+
+    const tick = () => {
+      fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' })
+        .then((response) => response.json())
+        .then((cart) => {
+          const next = this.cartFingerprint(cart);
+          const changed = !!(this._cartWatchFingerprint && next !== this._cartWatchFingerprint);
+          if (changed) {
+            finishOk();
+            return;
+          }
+          if (!this._cartWatchFingerprint) this._cartWatchFingerprint = next;
+          if (Date.now() - started >= maxMs) {
+            finishStuck();
+            return;
+          }
+          window.setTimeout(tick, 300);
+        })
+        .catch(() => {
+          if (Date.now() - started >= maxMs) finishStuck();
+          else window.setTimeout(tick, 400);
+        });
+    };
+
+    if (this._cartWatchFingerprint) {
+      tick();
+      return;
+    }
+    fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' })
+      .then((response) => response.json())
+      .then((cart) => {
+        this._cartWatchFingerprint = this.cartFingerprint(cart);
+        tick();
+      })
+      .catch(() => tick());
   }
 
   cartFingerprint(cart) {
@@ -280,31 +395,31 @@ class CartNotification extends HTMLElement {
 
   /** Unlock when Customily/Hulk added without product-form renderContents. */
   finishCheckoutGateFromCart(isHang) {
-    fetch('/cart.js')
+    fetch('/cart.js', { credentials: 'same-origin', cache: 'no-store' })
       .then((response) => response.json())
       .then((cart) => {
         if (!this._checkoutGateUntilAdd) return;
         const next = this.cartFingerprint(cart);
         if (this._cartWatchFingerprint && next !== this._cartWatchFingerprint) {
           this.resetCheckoutCountdownButton();
+          if (this._waitingNav && this._pendingNavDest) {
+            const dest = this._pendingNavDest;
+            this._pendingNavDest = '';
+            this._waitingNav = false;
+            window.location.href = dest;
+          }
           return;
         }
         if (!this._cartWatchFingerprint) this._cartWatchFingerprint = next;
         if (isHang) {
-          this.closeOptimistic();
-          if (this._checkoutGateUntilAdd) this.close();
+          // Don't close/navigate on hang — keep waiting for a real cart change on click.
           return;
         }
         this.scheduleCartWatchTick();
       })
       .catch(() => {
         if (!this._checkoutGateUntilAdd) return;
-        if (isHang) {
-          this.closeOptimistic();
-          if (this._checkoutGateUntilAdd) this.close();
-          return;
-        }
-        this.scheduleCartWatchTick();
+        if (!isHang) this.scheduleCartWatchTick();
       });
   }
 
@@ -347,35 +462,30 @@ class CartNotification extends HTMLElement {
     btn.style.cursor = '';
   }
 
-  resolveOptimisticImage() {
-    // What you see on the gallery is the source of truth (incl. blob/canvas).
-    const liveSrc = this.resolveLiveCustomilyImage();
-    if (liveSrc) return liveSrc;
+  isShopifyProductSrc(src) {
+    const url = String(src || '');
+    if (!url || /customily|cl-preview|\/previews?\//i.test(url)) return false;
+    return /cdn\.shopify\.com|shopify\.com\/s\/files/i.test(url);
+  }
 
-    // No live capture (tainted/blank canvas) — the main photo on screen beats any cached URL.
-    // The pinned fallback is the pixel on screen; Customily may have swapped the theme img's src.
-    const mainSrc =
+  resolveOptimisticImage() {
+    // Notification thumb = product page photo only (never Customily preview).
+    const candidates = [
       this.firstRenderedImageSrc(
-        '.product__media-item.is-active .product-media-container > img.myprintsy-shopify-fallback, .product-media-container > img.myprintsy-shopify-fallback'
-      ) ||
-      this.firstRenderedImageSrc('.customily_gallery_slide img') ||
+        '.product-media-container > img.myprintsy-shopify-fallback, .product__media-item.is-active .product-media-container > img.myprintsy-shopify-fallback'
+      ),
       this.firstRenderedImageSrc(
         '.product__media-item.is-active img, media-gallery .product__media img, .product__media img'
-      );
-    if (mainSrc) return mainSrc;
-
-    const remembered =
-      typeof window.__myprintsyGetValidRememberedPreviewSrc === 'function'
-        ? window.__myprintsyGetValidRememberedPreviewSrc()
-        : '';
-    if (remembered) return remembered;
-
-    // Nothing rendered on screen (collapsed theme gallery + tainted canvas) — any gallery photo
-    // still beats an empty popup image.
+      ),
+    ];
+    for (let i = 0; i < candidates.length; i++) {
+      if (this.isShopifyProductSrc(candidates[i])) return candidates[i];
+    }
     const any = document.querySelector(
       '.product-media-container > img.myprintsy-shopify-fallback, .product__media-item.is-active img, .product__media img'
     );
-    return any ? any.currentSrc || any.getAttribute('src') || '' : '';
+    const anySrc = any ? any.currentSrc || any.getAttribute('src') || '' : '';
+    return this.isShopifyProductSrc(anySrc) ? anySrc : '';
   }
 
   /**
@@ -670,6 +780,9 @@ class CartNotification extends HTMLElement {
    *   Late Customily/product-form calls must omit this so X stays closed.
    */
   openOptimistic(opts = {}) {
+    // DISABLED: old optimistic cart-notification — ATC is go-cart only.
+    return;
+    if (window.__myprintsyAtcGoCart) return;
     if (opts.fromUserGesture) {
       this._suppressNextOpen = false;
     } else if (this._suppressNextOpen) {
@@ -718,7 +831,9 @@ class CartNotification extends HTMLElement {
 
     if (this.header) this.header.reveal();
     this.open();
-    this.startCheckoutCountdown();
+    // Show Checkout/View cart labels immediately, but intercept clicks until /cart/add lands
+    // (navigating early aborted Customily → missing line item on /cart).
+    this.armPendingNavigationGate();
   }
 
   closeOptimistic() {
@@ -884,11 +999,15 @@ class CartNotification extends HTMLElement {
       const row = root.querySelector('[data-myprintsy-optimistic]');
       if (row) row.removeAttribute('data-myprintsy-optimistic');
     }
-    this.upgradeOptimisticImage(this.resolveLineItemPreviewSrc(line));
+    // Keep product thumb — do not swap in Customily preview on the notification.
     this.refreshCartIconBubbleFromCart();
   }
 
   renderContents(parsedState) {
+    // DISABLED: old ATC popup path — never open; refresh cart icon bubble only.
+    this.refreshCartIconBubbleFromCart?.();
+    return;
+    if (window.__myprintsyAtcGoCart) return;
     const suppressOpen = this._suppressNextOpen;
     this._suppressNextOpen = false;
     this._optimistic = false;
@@ -912,19 +1031,21 @@ class CartNotification extends HTMLElement {
         if (section.id === 'cart-notification-product') {
           if (this.syncDetailsTextOnly(el, html)) return;
 
-          // First paint: prefer server Customily URL over any stale lock.
-          const serverSrcMatch = html.match(/<img\b[^>]*?\bsrc="([^"]+)"/i);
-          const serverSrc = serverSrcMatch ? serverSrcMatch[1] : '';
-          if (serverSrc && /customily|cl-preview|\/previews?\//i.test(serverSrc)) {
-            this._lockedImageSrc = serverSrc;
-            el.innerHTML = html;
-            return;
-          }
-
+          // Prefer locked product thumb; strip Customily preview URLs from server HTML.
           let safeHtml = html;
           if (this._lockedImageSrc && !/^blob:|^data:/i.test(this._lockedImageSrc)) {
             const safe = this.escapeHtml(this._lockedImageSrc);
             safeHtml = html.replace(/(<img\b[^>]*?\bsrc=")([^"]*)(")/gi, `$1${safe}$3`);
+          } else {
+            const serverSrcMatch = html.match(/<img\b[^>]*?\bsrc="([^"]+)"/i);
+            const serverSrc = serverSrcMatch ? serverSrcMatch[1] : '';
+            if (serverSrc && /customily|cl-preview|\/previews?\//i.test(serverSrc)) {
+              const productSrc = this.resolveOptimisticImage();
+              if (productSrc) {
+                const safe = this.escapeHtml(productSrc);
+                safeHtml = html.replace(/(<img\b[^>]*?\bsrc=")([^"]*)(")/gi, `$1${safe}$3`);
+              }
+            }
           }
           el.innerHTML = safeHtml;
           return;

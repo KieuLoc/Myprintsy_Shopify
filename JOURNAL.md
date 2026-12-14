@@ -1,3 +1,47 @@
+## 2026-12-14 22:05 — LIVE: ATC Back Loading + tắt popup cũ (#183186358588)
+
+- Push LIVE: `customily-preview-atc.js`, `cart-notification.js`, `product-form.js`
+- Fix: Back không kẹt Loading; ATC lại không ra popup; popup disabled cứng
+- GitHub commit + push `main`
+
+## 2026-12-14 21:55 — ATC: tắt hẳn luồng popup cũ (DEV)
+
+- User: comment/disable luồng cart-notification, không fallback nữa
+- `cart-notification.js`: open / openOptimistic / renderContents early-return
+- `product-form.js`: bỏ openOptimistic; fallback = hard `/cart`
+- Check: `check-atc-go-cart.js` G
+
+## 2026-12-14 21:50 — ATC: Back rồi ATC lại ra popup cũ (DEV)
+
+- Cause: finishOk tắt `__myprintsyAtcGoCart` trước navigate → product-form kịp `renderContents`; Back còn `aria-disabled` → go-cart không start
+- Fix: giữ flag đến unload; pageshow/reset clear aria + đóng popup; click bỏ stale aria
+- Check: `check-atc-go-cart.js` F
+
+## 2026-12-14 20:55 — ATC: Back PDP kẹt "Loading…" (DEV)
+
+- Cause: `finishOk` navigate `/cart` không reset nút + gỡ pageshowAbort → bfcache Back giữ Loading
+- Fix: clear Loading trước go-cart; pageshow safety net luôn reset UI
+- Check: `check-atc-go-cart.js` D + E
+
+## 2026-12-14 00:55 — Cart: thêm McAfee SECURE icon (6 cái, DEV)
+
+- `payment-mcafee-secure.svg` + item thứ 6 trong `cart-macorner-sidebar-extras` (curated row)
+- Check: `check-cart-checkout-trust-ui.js` expect 6 icons
+
+## 2026-12-14 00:45 — Cart: checkout dưới nút giống Macorner (DEV)
+
+- User: hàng icon payment gọn, 3 dòng trust (bỏ shipping/taxes), bỏ Buyer Protection
+- `cart-macorner-sidebar-extras.liquid`, `component-cart-macorner.css`, `main-cart-footer.liquid`
+- Check: `scripts/check-cart-checkout-trust-ui.js`
+- Push DEV — chưa LIVE
+
+## 2026-12-14 00:25 — PDP: Shipping & Refund Policies copy (DEV)
+
+- User: đổi nội dung accordion giống ảnh (canvas PO box, intl customs, Replacement & Refund + Shipping here)
+- `snippets/shipping-refund-policies-content.liquid` + `main-product` render khi heading match
+- Check: `scripts/check-shipping-refund-policies-pdp.js`
+- Push DEV — chưa LIVE
+
 ## 2026-12-13 23:45 — LIVE: BMSM banner Sofa Cover (#183186358588)
 
 - Push LIVE: `snippets/free-shipping-callout.liquid` (+ `sofa cover` vào bmsm_types)
