@@ -18,6 +18,11 @@ const URL = `https://myprintsy-3.myshopify.com/cart?preview_theme_id=${THEME}`;
 
   const data = await page.evaluate(() => {
     const footer = document.querySelector('#main-cart-footer');
+    const trust = footer?.querySelector('.cart-macorner-trust');
+    const trustRect = trust?.getBoundingClientRect();
+    const firstItem = trust?.querySelector('.cart-macorner-trust__item');
+    const itemRect = firstItem?.getBoundingClientRect();
+    const cs = trust ? getComputedStyle(trust) : null;
     return {
       paymentTitle: footer?.querySelector('.cart-macorner-payments__title')?.textContent?.trim() || null,
       paymentIcons: footer?.querySelectorAll('.cart-macorner-payments__item').length || 0,
@@ -27,6 +32,9 @@ const URL = `https://myprintsy-3.myshopify.com/cart?preview_theme_id=${THEME}`;
       texts: Array.from(footer?.querySelectorAll('.cart-macorner-trust__item span:last-child') || []).map(
         (el) => el.textContent?.trim() || ''
       ),
+      trustPadLeft: cs ? parseFloat(cs.paddingLeft) : 0,
+      trustItemLeft: itemRect ? itemRect.left : 0,
+      trustBlockLeft: trustRect ? trustRect.left : 0,
     };
   });
 
@@ -39,6 +47,8 @@ const URL = `https://myprintsy-3.myshopify.com/cart?preview_theme_id=${THEME}`;
   assert.ok(data.texts[1]?.includes('Safe and Secure'), `line 2: ${data.texts[1]}`);
   assert.ok(data.texts[2]?.includes('Full refund'), `line 3: ${data.texts[2]}`);
   assert.ok(!data.texts.some((t) => /shipping and taxes calculated/i.test(t)), 'không có dòng shipping/taxes');
+  assert.ok(data.trustPadLeft >= 14, `trust padding-left ${data.trustPadLeft}px (cần ≥14)`);
+  assert.ok(data.trustItemLeft >= 14, `trust item left ${data.trustItemLeft}px (cần ≥14)`);
 
   await browser.close();
   console.log('OK', data);

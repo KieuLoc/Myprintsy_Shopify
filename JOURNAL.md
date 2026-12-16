@@ -1,3 +1,9 @@
+## 2026-12-16 23:40 — LIVE: cart trust lines inset khỏi lề (#183186358588)
+
+- `.cart-macorner-trust { padding-inline: 1.6rem }` — 3 dòng không sát lề mobile
+- Check: `trustPadLeft=16`, `trustItemLeft=16`
+- Push LIVE + GitHub `main`
+
 ## 2026-12-16 23:30 — LIVE: cart checkout trust GUI + McAfee (#183186358588)
 
 - Push LIVE: `cart-macorner-sidebar-extras.liquid`, `payment-mcafee-secure.svg`, `component-cart-macorner.css`, `main-cart-footer.liquid`

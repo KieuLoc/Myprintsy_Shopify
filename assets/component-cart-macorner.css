@@ -954,6 +954,8 @@ body.cart-preview-modal-open > [data-cart-title-bar] {
   margin-top: 1.4rem;
   width: 100%;
   box-sizing: border-box;
+  /* ponytail: nhẹ inset so 3 trust lines không dính lề mobile; nâng nếu cần khớp page-width */
+  padding-inline: 1.6rem;
 }
 
 .cart-macorner-trust__list {
