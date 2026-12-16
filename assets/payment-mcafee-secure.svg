@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 40" role="img" aria-labelledby="mcafee-title">
+  <title id="mcafee-title">McAfee SECURE</title>
+  <rect width="64" height="40" rx="2.5" fill="#c41e0f"/>
+  <text x="32" y="17" text-anchor="middle" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="9" font-weight="700">McAfee</text>
+  <text x="32" y="30" text-anchor="middle" fill="#ffffff" font-family="Arial,Helvetica,sans-serif" font-size="7.5" font-weight="700" letter-spacing="0.08em">SECURE</text>
+</svg>

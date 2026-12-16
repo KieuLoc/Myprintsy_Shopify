@@ -1,3 +1,15 @@
+## 2026-12-16 23:30 — LIVE: cart checkout trust GUI + McAfee (#183186358588)
+
+- Push LIVE: `cart-macorner-sidebar-extras.liquid`, `payment-mcafee-secure.svg`, `component-cart-macorner.css`, `main-cart-footer.liquid`
+- Check DEV: `check-cart-checkout-trust-ui.js` OK (6 icons, 3 trust lines, no Buyer Protection, hasMcafee)
+- GitHub commit + push `main`
+
+## 2026-12-14 22:15 — PDP: dấu X Preview sót trên gallery (DEV)
+
+- Cause: `.myprintsy-customily-preview-x` còn sau khi đóng Preview / ATC
+- Fix: strip chrome khi close; cleanup orphan + pageshow + interval sweep
+- Check: `scripts/check-preview-x-cleanup.js`
+
 ## 2026-12-14 22:05 — LIVE: ATC Back Loading + tắt popup cũ (#183186358588)
 
 - Push LIVE: `customily-preview-atc.js`, `cart-notification.js`, `product-form.js`

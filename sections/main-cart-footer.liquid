@@ -229,11 +229,8 @@
         </div>
 
         {% render 'cart-macorner-sidebar-extras',
-          part: 'protection',
-          show_buyer_protection: section.settings.show_buyer_protection,
-          protection_title: section.settings.protection_title,
-          protection_text_1: section.settings.protection_text_1,
-          protection_text_2: section.settings.protection_text_2
+          part: 'trust',
+          show_buyer_protection: section.settings.show_buyer_protection
         %}
 
         <a href="{{ routes.all_products_collection_url }}" class="cart-macorner-keep-shopping">
@@ -445,25 +442,7 @@
       "type": "checkbox",
       "id": "show_buyer_protection",
       "default": true,
-      "label": "Show buyer protection box"
-    },
-    {
-      "type": "text",
-      "id": "protection_title",
-      "default": "Buyer Protection",
-      "label": "Buyer protection heading"
-    },
-    {
-      "type": "text",
-      "id": "protection_text_1",
-      "default": "Full refund for faulty production. No question asked",
-      "label": "Buyer protection line 1"
-    },
-    {
-      "type": "text",
-      "id": "protection_text_2",
-      "default": "Full or Partial Refund if the item is not as described",
-      "label": "Buyer protection line 2"
+      "label": "Show trust lines under checkout (Macorner style)"
     }
   ],
   "blocks": [
