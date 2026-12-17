@@ -1,3 +1,17 @@
+## 2026-12-17 15:36 — LIVE: cart desktop giá không bị checkout đè (#183186358588)
+
+- Cause: Dawn `width: 50rem` trên `.cart-item__details` làm hàng tràn dưới card checkout
+- `component-cart-macorner.css`: table → block, details `width: auto`, cột giá `max-content`
+- Check DEV: `check-cart-price-not-covered.js` — 1440 gap 40px (priceRight 910 / summaryLeft 950), 1100 gap 40px
+- Push LIVE + GitHub `main`
+
+## 2026-12-16 23:55 — DEV: popup Remind_checkout_again
+
+- Section `overlay-remind-checkout-again` cùng format cart reminder 2, config trong Overlay group
+- Collection, 1 lần/phiên; đóng thì không hiện lại đơn đó. Offer mặc định 45% / HYEK45 / 24h
+- Check DEV: `check-remind-checkout-again.js` OK — A mở 6945ms, countdown 23:58:53, desktop width 420, mobile width 247. Reload đóng, dismiss giữ, cart còn hàng / cart.js fail không mở
+- Chưa push LIVE
+
 ## 2026-12-16 23:40 — LIVE: cart trust lines inset khỏi lề (#183186358588)
 
 - `.cart-macorner-trust { padding-inline: 1.6rem }` — 3 dòng không sát lề mobile
