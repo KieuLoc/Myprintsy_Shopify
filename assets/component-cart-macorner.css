@@ -1233,6 +1233,8 @@ body.cart-preview-modal-open > [data-cart-title-bar] {
   #MainContent:has(.cart-page-macorner:not(.is-empty)) > .cart__footer-wrapper {
     grid-column: 2;
     grid-row: 1;
+    /* Desktop only. Drops the checkout card below the first line total. */
+    margin-top: 38rem;
     padding-top: 0;
     width: 100%;
     min-width: 0;

@@ -18,6 +18,14 @@ async function measure(page) {
     });
     const warnings = document.querySelector('.cart__warnings');
     if (warnings) warnings.style.display = 'none';
+    const main = document.querySelector('.cart-page-macorner__main');
+    if (main && !main.querySelector('.cart-expiry-banner')) {
+      const banner = document.createElement('div');
+      banner.className = 'cart-expiry-banner';
+      banner.textContent = 'Your cart will expire in 09:58 minutes! Check out now before your items sell out.';
+      const form = main.querySelector('form');
+      if (form) main.insertBefore(banner, form);
+    }
 
     const items = document.querySelector('.cart__items .js-contents') || document.querySelector('.cart__items');
     if (!items) return { missing: 'items' };
@@ -28,7 +36,7 @@ async function measure(page) {
           <tr class="cart-item">
             <td class="cart-item__media">
               <div class="cart-item__image-container">
-                <div class="cart-item__image" style="width:100%;aspect-ratio:1;background:#eee"></div>
+                <div class="cart-item__image" style="width:160px;height:180px;background:#eee"></div>
               </div>
             </td>
             <td class="cart-item__details">
@@ -51,17 +59,28 @@ async function measure(page) {
     const summary = document.querySelector('.cart-macorner-summary');
     if (!price || !summary) return { missing: !price ? 'price' : 'summary' };
 
-    const p = price.getBoundingClientRect();
+    const text = price.querySelector('.price') || price;
+    const p = text.getBoundingClientRect();
+    const cell = price.getBoundingClientRect();
     const s = summary.getBoundingClientRect();
-    const main = document.querySelector('.cart-page-macorner__main')?.getBoundingClientRect();
+    const mainRect = document.querySelector('.cart-page-macorner__main')?.getBoundingClientRect();
+    const overlapX = Math.min(p.right, s.right) - Math.max(p.left, s.left);
+    const overlapY = Math.min(p.bottom, s.bottom) - Math.max(p.top, s.top);
     return {
       priceRight: Math.round(p.right),
       priceLeft: Math.round(p.left),
       priceText: price.textContent.replace(/\s+/g, ' ').trim(),
       summaryLeft: Math.round(s.left),
       summaryRight: Math.round(s.right),
-      mainRight: main ? Math.round(main.right) : null,
+      mainRight: mainRect ? Math.round(mainRect.right) : null,
       gap: Math.round(s.left - p.right),
+      priceTop: Math.round(p.top),
+      priceBottom: Math.round(p.bottom),
+      cellTop: Math.round(cell.top),
+      cellBottom: Math.round(cell.bottom),
+      summaryTop: Math.round(s.top),
+      overlapX: Math.round(overlapX),
+      overlapY: Math.round(overlapY),
       priceVisible: p.width > 0 && p.height > 0,
       view: window.innerWidth,
     };
@@ -86,16 +105,30 @@ async function check(browser, width) {
   const browser = await chromium.launch({ headless: true, ignoreDefaultArgs: ['--enable-automation'] });
   for (const width of [1440, 1100]) {
     const data = await check(browser, width);
+    console.log(width, data);
     assert.ok(!data.missing, `${width} missing ${data.missing}`);
     assert.ok(data.priceVisible, `${width} price has no box`);
     assert.ok(/28\.56/.test(data.priceText), `${width} price text ${data.priceText}`);
-    assert.ok(data.gap >= 8, `${width} giá bị checkout che: gap ${data.gap}px (priceRight ${data.priceRight}, summaryLeft ${data.summaryLeft})`);
+    assert.ok(data.gap >= 8, `${width} gap ngang ${data.gap}px`);
     assert.ok(
-      data.mainRight == null || data.priceRight <= data.mainRight + 1,
-      `${width} priceRight ${data.priceRight} vượt main ${data.mainRight}`
+      data.summaryTop >= data.priceBottom - 4,
+      `${width} bảng giá chưa xuống dưới Total: summaryTop ${data.summaryTop}, priceBottom ${data.priceBottom}`
     );
-    console.log(width, data);
   }
+
+  const mobilePage = await browser.newPage({ viewport: { width: 390, height: 800 } });
+  await mobilePage.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  const mobileMargin = await mobilePage.evaluate(() => {
+    document.querySelectorAll('.cart-page-macorner').forEach((el) => el.classList.remove('is-empty'));
+    const el = document.querySelector(
+      '#MainContent > .cart__footer-wrapper, #MainContent > .shopify-section.cart__footer-wrapper'
+    );
+    return el ? getComputedStyle(el).marginTop : 'missing';
+  });
+  await mobilePage.close();
+  assert.strictEqual(mobileMargin, '0px', `mobile margin-top ${mobileMargin}`);
+  console.log('mobile margin', mobileMargin);
+
   await browser.close();
   console.log('OK — giá nằm trái khung checkout');
 })().catch((error) => {

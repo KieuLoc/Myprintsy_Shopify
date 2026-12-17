@@ -1,3 +1,9 @@
+## 2026-12-17 16:40 — LIVE: desktop checkout card xuống dưới giá Total (#183186358588)
+
+- Chỉ desktop (`min-width: 990px`): `.cart__footer-wrapper { margin-top: 38rem }`
+- Check DEV: 1440 giá đáy 470 / card bắt đầu 536 (cách 66px), 1100 giá đáy 512 / card 536 (cách 24px). Mobile margin 0px
+- Push LIVE + GitHub `main`
+
 ## 2026-12-17 15:36 — LIVE: cart desktop giá không bị checkout đè (#183186358588)
 
 - Cause: Dawn `width: 50rem` trên `.cart-item__details` làm hàng tràn dưới card checkout
