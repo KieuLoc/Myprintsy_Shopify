@@ -1,7 +1,8 @@
 /**
  * Desktop cart: line price must sit left of the checkout card, not under it.
- * A 1440 — price right edge is left of the summary, gap >= 8px
- * B 1100 — same (the width that used to shove the 50rem title under the card)
+ * A 1440 — price sits just above the checkout card (clearance 0–16px) and left of it
+ * B 1100 — price stays left of the card (gap >= 8px); card may start beside a wrapped row
+ * C 390 — footer margin-top stays 0
  *
  *   node scripts/check-cart-price-not-covered.js
  */
@@ -110,10 +111,14 @@ async function check(browser, width) {
     assert.ok(data.priceVisible, `${width} price has no box`);
     assert.ok(/28\.56/.test(data.priceText), `${width} price text ${data.priceText}`);
     assert.ok(data.gap >= 8, `${width} gap ngang ${data.gap}px`);
-    assert.ok(
-      data.summaryTop >= data.priceBottom - 4,
-      `${width} bảng giá chưa xuống dưới Total: summaryTop ${data.summaryTop}, priceBottom ${data.priceBottom}`
-    );
+    assert.ok(data.overlapX < 0, `${width} giá chui vào bảng, overlapX ${data.overlapX}`);
+    if (width >= 1440) {
+      const clear = data.summaryTop - data.priceBottom;
+      assert.ok(
+        clear >= -4 && clear <= 16,
+        `${width} bảng chưa sát Total: clear ${clear}px (summaryTop ${data.summaryTop}, priceBottom ${data.priceBottom})`
+      );
+    }
   }
 
   const mobilePage = await browser.newPage({ viewport: { width: 390, height: 800 } });

@@ -1,3 +1,9 @@
+## 2026-12-17 16:52 — LIVE: desktop checkout card sát dưới Total (#183186358588)
+
+- Desktop `margin-top` 38rem → 32rem. Bảng bắt đầu ngay dưới Total món đầu
+- Check DEV 1440: giá đáy 470, bảng 476 (cách 6px), gap ngang 40px. 1100: giá vẫn lệch trái 40px. Mobile margin 0px
+- Push LIVE + GitHub `main`
+
 ## 2026-12-17 16:40 — LIVE: desktop checkout card xuống dưới giá Total (#183186358588)
 
 - Chỉ desktop (`min-width: 990px`): `.cart__footer-wrapper { margin-top: 38rem }`
