@@ -1,8 +1,7 @@
 /**
- * Desktop cart: line price must sit left of the checkout card, not under it.
- * A 1440 — price sits just above the checkout card (clearance 0–16px) and left of it
- * B 1100 — price stays left of the card (gap >= 8px); card may start beside a wrapped row
- * C 390 — footer margin-top stays 0
+ * Desktop cart checkout card aligns with expiry banner; line price stays left of card.
+ * A 1440 / 1100 — |summaryTop - bannerTop| <= 8px, gap ngang >= 8px
+ * B 390 — footer margin-top stays 0
  *
  *   node scripts/check-cart-price-not-covered.js
  */
@@ -58,31 +57,22 @@ async function measure(page) {
 
     const price = document.querySelector('.cart-item__totals.small-hide');
     const summary = document.querySelector('.cart-macorner-summary');
+    const banner = document.querySelector('.cart-expiry-banner');
     if (!price || !summary) return { missing: !price ? 'price' : 'summary' };
+    if (!banner) return { missing: 'banner' };
 
     const text = price.querySelector('.price') || price;
     const p = text.getBoundingClientRect();
-    const cell = price.getBoundingClientRect();
     const s = summary.getBoundingClientRect();
-    const mainRect = document.querySelector('.cart-page-macorner__main')?.getBoundingClientRect();
-    const overlapX = Math.min(p.right, s.right) - Math.max(p.left, s.left);
-    const overlapY = Math.min(p.bottom, s.bottom) - Math.max(p.top, s.top);
+    const b = banner.getBoundingClientRect();
     return {
-      priceRight: Math.round(p.right),
-      priceLeft: Math.round(p.left),
       priceText: price.textContent.replace(/\s+/g, ' ').trim(),
-      summaryLeft: Math.round(s.left),
-      summaryRight: Math.round(s.right),
-      mainRight: mainRect ? Math.round(mainRect.right) : null,
       gap: Math.round(s.left - p.right),
-      priceTop: Math.round(p.top),
-      priceBottom: Math.round(p.bottom),
-      cellTop: Math.round(cell.top),
-      cellBottom: Math.round(cell.bottom),
-      summaryTop: Math.round(s.top),
-      overlapX: Math.round(overlapX),
-      overlapY: Math.round(overlapY),
+      overlapX: Math.round(Math.min(p.right, s.right) - Math.max(p.left, s.left)),
       priceVisible: p.width > 0 && p.height > 0,
+      bannerTop: Math.round(b.top),
+      summaryTop: Math.round(s.top),
+      alignDelta: Math.round(s.top - b.top),
       view: window.innerWidth,
     };
   });
@@ -112,13 +102,10 @@ async function check(browser, width) {
     assert.ok(/28\.56/.test(data.priceText), `${width} price text ${data.priceText}`);
     assert.ok(data.gap >= 8, `${width} gap ngang ${data.gap}px`);
     assert.ok(data.overlapX < 0, `${width} giá chui vào bảng, overlapX ${data.overlapX}`);
-    if (width >= 1440) {
-      const clear = data.summaryTop - data.priceBottom;
-      assert.ok(
-        clear >= -4 && clear <= 16,
-        `${width} bảng chưa sát Total: clear ${clear}px (summaryTop ${data.summaryTop}, priceBottom ${data.priceBottom})`
-      );
-    }
+    assert.ok(
+      Math.abs(data.alignDelta) <= 8,
+      `${width} bảng không ngang banner: delta ${data.alignDelta}px (summaryTop ${data.summaryTop}, bannerTop ${data.bannerTop})`
+    );
   }
 
   const mobilePage = await browser.newPage({ viewport: { width: 390, height: 800 } });
@@ -135,7 +122,7 @@ async function check(browser, width) {
   console.log('mobile margin', mobileMargin);
 
   await browser.close();
-  console.log('OK — giá nằm trái khung checkout');
+  console.log('OK — bảng ngang banner, giá nằm trái');
 })().catch((error) => {
   console.error(error);
   process.exit(1);

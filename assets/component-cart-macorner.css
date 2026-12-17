@@ -1233,8 +1233,8 @@ body.cart-preview-modal-open > [data-cart-title-bar] {
   #MainContent:has(.cart-page-macorner:not(.is-empty)) > .cart__footer-wrapper {
     grid-column: 2;
     grid-row: 1;
-    /* Desktop only. Just clears the first line total — not a full row. */
-    margin-top: 32rem;
+    /* Desktop only. Match main padding so card tops the expiry banner. */
+    margin-top: calc(var(--cart-title-bar-height, 6rem) + 1.2rem);
     padding-top: 0;
     width: 100%;
     min-width: 0;

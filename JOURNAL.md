@@ -1,3 +1,9 @@
+## 2026-12-17 16:58 — LIVE: desktop checkout card ngang banner expire (#183186358588)
+
+- Bỏ margin cứng 32rem. Desktop: `margin-top: calc(var(--cart-title-bar-height) + 1.2rem)` = cùng padding main
+- Check DEV: 1440/1100 alignDelta **0px** (bannerTop = summaryTop = 228), gap ngang 40px. Mobile margin 0px
+- Push LIVE + GitHub `main`
+
 ## 2026-12-17 16:52 — LIVE: desktop checkout card sát dưới Total (#183186358588)
 
 - Desktop `margin-top` 38rem → 32rem. Bảng bắt đầu ngay dưới Total món đầu
