@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "name": "Overlay group",
   "type": "aside",
@@ -34,7 +43,7 @@
         "once_per_session": true,
         "order_suppression_days": 7,
         "disable_homepage": false,
-        "excluded_pages": "/pages/trade-program-register\n/pages/business-opportunities",
+        "excluded_pages": "",
         "layout_width": 1000,
         "color_scheme": "scheme-1",
         "image_desktop": "shopify://shop_images/1_3.png",
@@ -164,6 +173,27 @@
         "promo_code_empty": "XMAS25",
         "button_label": "SECURE MY CART",
         "dismiss_label": "Maybe Later"
+      }
+    },
+    "overlay_remind_checkout_again": {
+      "type": "overlay-remind-checkout-again",
+      "settings": {
+        "enabled": true,
+        "force_show": false,
+        "color_scheme": "scheme-1",
+        "heading": "Thanks for your order at MyPrintsy!",
+        "offer_text": "Get an extra 45% off your next order, valid for 24 hours.",
+        "discount_code": "HYEK45",
+        "code_label": "Code:",
+        "expires_label": "Expires in",
+        "also_like_heading": "You might also like",
+        "button_label": "Shop now",
+        "button_link": "/collections/all",
+        "dismiss_label": "Maybe later",
+        "order_limit": "3",
+        "recommend_collection": "best-sellers",
+        "recommend_limit": "3",
+        "offer_hours": 24
       }
     },
     "overlay_welcome_popup": {
@@ -391,6 +421,7 @@
     "overlay_cart_reminder_popup_mobile",
     "overlay_cart_reminder_2_popup",
     "overlay_cart_reminder_2_popup_mobile",
+    "overlay_remind_checkout_again",
     "overlay_welcome_popup",
     "overlay_welcome_popup_mobile",
     "overlay_welcome_step2",

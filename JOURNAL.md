@@ -1,3 +1,16 @@
+## 2026-12-18 21:20 — LIVE: Remind_checkout_again (#183186358588)
+
+- Popup sau checkout, collection only, 1 lần/session. Guest: localStorage snapshot. Recs: best-sellers, skip món vừa mua
+- Check DEV trước LIVE: A mở 6200ms, countdown 23:58:53, mobile width 247px. Đóng / giỏ còn hàng / recs 500 / cart.js fail đúng nhánh
+- Push LIVE + GitHub `main`
+
+## 2026-12-17 17:20 — DEV: Remind_checkout_again recs từ best-sellers
+
+- Order block: vẫn snapshot checkout / localStorage (guest) hoặc `customer.orders.first`
+- Recommended: bỏ complementary API → `/collections/{handle}/products.json` (default `best-sellers`), skip món vừa mua, limit 2–3
+- Theme editor: setting `recommend_collection`
+- Chưa push LIVE
+
 ## 2026-12-17 16:58 — LIVE: desktop checkout card ngang banner expire (#183186358588)
 
 - Bỏ margin cứng 32rem. Desktop: `margin-top: calc(var(--cart-title-bar-height) + 1.2rem)` = cùng padding main
