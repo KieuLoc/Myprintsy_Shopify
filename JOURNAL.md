@@ -1,3 +1,9 @@
+## 2026-12-18 21:40 — LIVE revert: Remind_checkout_again về bản collection-only (#183186358588)
+
+- User yêu cầu chưa lên LIVE bản mới. LIVE trả lại: chỉ hiện trên collection, giá rec đọc `product.price`
+- DEV giữ bản mới: hiện khi về site + giá từ `variants[].price`
+- Chưa push LIVE bản DEV
+
 ## 2026-12-18 21:36 — LIVE: Remind_checkout_again về site + giá rec (#183186358588)
 
 - Hiện khi checkout xong quay lại storefront, trừ `/cart`. 1 lần/session
