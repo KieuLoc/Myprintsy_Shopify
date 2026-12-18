@@ -194,7 +194,8 @@
 
     schedule() {
       if (this._scheduling || this.dataset.enabled !== 'true' || this.dataset.forceShow === 'true') return;
-      if ((this.dataset.pageType || '') !== 'collection') return;
+      // Any storefront page after checkout return. Cart must be empty (checked later).
+      if ((this.dataset.pageType || '') === 'cart') return;
       try {
         if (sessionStorage.getItem(SHOWN) === '1') return;
       } catch (error) {
@@ -260,7 +261,7 @@
         return [];
       }
       for (const product of data.products || []) {
-        if (!product || product.available === false) continue;
+        if (!product || !this.productAvailable(product)) continue;
         if (exclude.has(Number(product.id))) continue;
         picked.push(this.normalizeProduct(product));
         if (picked.length >= need) break;
@@ -280,15 +281,28 @@
       return parseInt(text, 10) || 0;
     }
 
+    productAvailable(product) {
+      const variants = Array.isArray(product.variants) ? product.variants : [];
+      if (variants.length) return variants.some((variant) => variant && variant.available !== false);
+      return product.available !== false;
+    }
+
+    pickVariant(product) {
+      const variants = Array.isArray(product.variants) ? product.variants : [];
+      return variants.find((variant) => variant && variant.available !== false) || variants[0] || null;
+    }
+
     normalizeProduct(product) {
       const image = product.featured_image || product.images?.[0];
+      const variant = this.pickVariant(product);
       return {
         product_id: product.id,
         title: product.title || '',
         url: product.url || (product.handle ? `/products/${product.handle}` : '#'),
         image: typeof image === 'string' ? image : image?.src || image?.url || null,
-        price: this.toCents(product.price),
-        compare: this.toCents(product.compare_at_price),
+        // products.json has no product.price — money lives on variants, as dollar strings.
+        price: this.toCents(variant?.price ?? product.price),
+        compare: this.toCents(variant?.compare_at_price ?? product.compare_at_price),
       };
     }
 

@@ -1,3 +1,23 @@
+## 2026-12-18 21:36 — LIVE: Remind_checkout_again về site + giá rec (#183186358588)
+
+- Hiện khi checkout xong quay lại storefront, trừ `/cart`. 1 lần/session
+- Giá You might also like lấy từ `variants[].price`
+- Check DEV trước LIVE: collection **3364ms**, homepage **3594ms**, countdown **23:58:56**
+- Push LIVE + GitHub `main`
+
+## 2026-12-18 21:32 — DEV: sửa giá You might also like bị $0.00
+
+- `products.json` không có `product.price`; lấy `variants[].price` (chuỗi dollar, vd `89.99`)
+- Check mock pass. Popup DEV thật: Gnome Charm **$109.99 / $89.99**, Tree Skirt **$42.95**, Promise **$109.99 / $89.99** — không còn `$0.00`
+- Chưa push LIVE
+
+## 2026-12-18 21:24 — DEV: Remind_checkout_again hiện ngay khi trở về site
+
+- Bỏ điều kiện chỉ trang collection. Checkout xong quay lại storefront (trừ `/cart`) là hiện, nếu giỏ trống
+- Vẫn 1 lần/session, đóng thì không hiện lại đơn đó
+- Check DEV: collection mở **2249ms**, homepage mở **2346ms**, countdown **23:58:57**. Cart page / giỏ còn hàng / cart.js fail không mở
+- Chưa push LIVE
+
 ## 2026-12-18 21:20 — LIVE: Remind_checkout_again (#183186358588)
 
 - Popup sau checkout, collection only, 1 lần/session. Guest: localStorage snapshot. Recs: best-sellers, skip món vừa mua

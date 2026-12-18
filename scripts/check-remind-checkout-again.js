@@ -1,10 +1,12 @@
 /**
- * Remind_checkout_again on a collection page.
- * A show — headline, code, order items, best-sellers recs, bottom-left, then reload stays closed
+ * Remind_checkout_again when the customer returns to the storefront.
+ * A show on collection — headline, code, order items, best-sellers recs, then reload stays closed
+ * H homepage — same popup opens right after return, not only on a later collection visit
  * B dismiss — close persists into a new tab
  * C abandoned checkout — cart still has items, popup stays closed
  * D best-sellers collection 500 — popup still opens, "You might also like" stays hidden
  * E /cart.js fails — popup stays closed
+ * F cart page — popup stays closed
  * M mobile — same card opens
  *
  *   node scripts/check-remind-checkout-again.js
@@ -16,6 +18,8 @@ const { chromium } = require('playwright');
 
 const THEME = process.env.THEME || '186878558524';
 const URL = `https://www.myprintsy.com/collections/best-sellers?preview_theme_id=${THEME}`;
+const HOME = `https://www.myprintsy.com/?preview_theme_id=${THEME}`;
+const CART = `https://www.myprintsy.com/cart?preview_theme_id=${THEME}`;
 
 function orderPayload() {
   return {
@@ -66,34 +70,25 @@ async function prepare(page, { cart, recsFail, arm }) {
             id: 111,
             title: 'Ordered Canvas',
             handle: 'ordered-canvas',
-            url: '/products/ordered-canvas',
-            price: 3995,
-            available: true,
+            variants: [{ price: '39.95', available: true }],
           },
           {
             id: 222,
             title: 'Matching Frame',
             handle: 'matching-frame',
-            url: '/products/matching-frame',
-            price: 1800,
-            compare_at_price: 2400,
-            available: true,
+            variants: [{ price: '18.00', compare_at_price: '24.00', available: true }],
           },
           {
             id: 223,
             title: 'Gift Box',
             handle: 'gift-box',
-            url: '/products/gift-box',
-            price: 900,
-            available: true,
+            variants: [{ price: '9.00', available: true }],
           },
           {
             id: 224,
             title: 'Best Seller Pillow',
             handle: 'best-seller-pillow',
-            url: '/products/best-seller-pillow',
-            price: 2495,
-            available: true,
+            variants: [{ price: '24.95', available: true }],
           },
         ],
       }),
@@ -116,7 +111,7 @@ async function prepare(page, { cart, recsFail, arm }) {
   }, order);
 }
 
-async function openPage(browser, viewport, options) {
+async function openPage(browser, viewport, options, url = URL) {
   const context = await browser.newContext({
     viewport,
     userAgent:
@@ -125,7 +120,7 @@ async function openPage(browser, viewport, options) {
   const page = await context.newPage();
   await prepare(page, options);
   const started = Date.now();
-  await page.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForFunction(() => customElements.get('remind-checkout-again'), null, { timeout: 20000 });
   return { context, page, started };
 }
@@ -174,6 +169,9 @@ function assertCard(name, data) {
   assert.ok(!/Ordered Canvas/.test(data.recText), `${name} rec còn món đã mua: ${data.recText}`);
   assert.ok(/Matching Frame/.test(data.recText), `${name} rec ${data.recText}`);
   assert.ok(/Gift Box/.test(data.recText), `${name} rec ${data.recText}`);
+  assert.ok(/18\.00/.test(data.recText), `${name} rec price missing 18.00: ${data.recText}`);
+  assert.ok(/9\.00/.test(data.recText), `${name} rec price missing 9.00: ${data.recText}`);
+  assert.ok(!/\$0\.00/.test(data.recText), `${name} rec price $0.00: ${data.recText}`);
   assert.strictEqual(data.recHidden, false, `${name} also-like hidden`);
   assert.ok(/^\d{2}:\d{2}:\d{2}$/.test(data.countdown), `${name} countdown ${data.countdown}`);
   const parts = data.countdown.split(':').map(Number);
@@ -211,6 +209,17 @@ function assertCard(name, data) {
   assert.ok(!reloaded.dismissed, `A reload bị ghi dismissed ${reloaded.dismissed}`);
   console.log('A', { openedMs, countdown: shown.countdown, width: Math.round(shown.width), left: Math.round(shown.left) });
   await a.context.close();
+
+  const h = await openPage(browser, desktop, {}, HOME);
+  await h.page.waitForFunction(() => document.querySelector('.remind-checkout-again.is-open'), null, {
+    timeout: 15000,
+  });
+  const homeShown = await readPopup(h.page);
+  assertCard('H', homeShown);
+  const homeMs = Date.now() - h.started;
+  assert.ok(homeMs < 15000, `H popup mở ${homeMs}ms`);
+  console.log('H homepage', { homeMs, countdown: homeShown.countdown });
+  await h.context.close();
 
   const b = await openPage(browser, desktop, {});
   await b.page.waitForFunction(() => document.querySelector('.remind-checkout-again.is-open'), null, {
@@ -257,6 +266,14 @@ function assertCard(name, data) {
   assert.ok(!offline.open, 'E popup mở khi /cart.js fail');
   console.log('E cart.js abort, popup stayed closed');
   await e.context.close();
+
+  const f = await openPage(browser, desktop, {}, CART);
+  await f.page.waitForTimeout(4000);
+  const cartPage = await readPopup(f.page);
+  assert.ok(!cartPage.missing, 'F section missing');
+  assert.ok(!cartPage.open, 'F popup mở trên trang cart');
+  console.log('F cart page, popup stayed closed');
+  await f.context.close();
 
   const m = await openPage(browser, { width: 390, height: 800 }, {});
   await m.page.waitForFunction(() => document.querySelector('.remind-checkout-again.is-open'), null, {
