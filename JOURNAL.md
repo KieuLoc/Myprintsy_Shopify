@@ -1,3 +1,26 @@
+## 2026-12-19 19:42 — LIVE: ATC Loading countdown 3→1 (#183186358588)
+
+- Chỉ push `assets/customily-preview-atc.js`: `Loading… 3s` → `2s` → `1s` → `Loading…`
+- Check trước LIVE: DEV A **4319ms**, LIVE A **4299ms**, đều `3s | 2s | 1s | Loading…`. B thiếu option giữ `Add to Cart`
+- Giữ `/cart/add` để đo chữ trên nút. Không assert số item trong giỏ
+- GitHub `main` sau push LIVE
+
+## 2026-12-19 19:30 — DEV: ATC Loading countdown 3→1
+
+- Nút ATC: `Loading… 3s` → `2s` → `1s` → `Loading…`. Vẫn vào `/cart` khi giỏ sẵn, không đợi hết countdown
+- Check DEV `check-atc-countdown-3.js`: A thấy `3s | 2s | 1s | Loading…` trong **4325ms**, không còn 5s/4s. B thiếu required option giữ `Add to Cart`, không vào `/cart`
+- Giữ `/cart/add` để đo chữ trên nút. Không assert số item trong giỏ
+- Chưa push LIVE
+
+## 2026-12-19 18:40 — DEV: Remind_checkout_again opt-in email + SĐT
+
+- Popup 1: email bắt buộc, SĐT optional, nút Get it now. Bỏ code HYEK45. Maybe later là chữ nhỏ gạch chân
+- Get it now đẩy email + SĐT (nếu có) về Klaviyo list `S9pjWs`, rồi mở Success opt-in 1
+- Chỉ khi mở từ popup này: code `HYEK45`, nút Shop now → `/discount/HYEK45?redirect=/collections/best-sellers`. Cart reminder vẫn MERRY25 + CHECKOUT NOW
+- Check DEV: A mở **2979ms**, homepage **2611ms**, countdown **23:58:57**. Email sai không mở success. Email+SĐT gửi list `S9pjWs`, phone `+12025550147`. Bỏ trống SĐT thì không gửi phone. Klaviyo 500 vẫn mở success. Mobile success variant 1, code HYEK45
+- Check mock `/cart.js`, `products.json`, Klaviyo. Không assert cart persistence
+- Chưa push LIVE
+
 ## 2026-12-18 21:40 — LIVE revert: Remind_checkout_again về bản collection-only (#183186358588)
 
 - User yêu cầu chưa lên LIVE bản mới. LIVE trả lại: chỉ hiện trên collection, giá rec đọc `product.price`
