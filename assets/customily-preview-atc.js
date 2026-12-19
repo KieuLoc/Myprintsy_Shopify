@@ -201,7 +201,7 @@
   }
 
   /**
-   * No popup: Loading… 5→1 on ATC → /cart only after cart.js shows a new line.
+   * No popup: Loading… 3→1 on ATC → /cart only after cart.js shows a new line.
    * Non-Customily: product-form / /cart/add OK then confirm via cart.js fingerprint.
    * Customily: fingerprint only (early-add/product-form fire before personalization lands).
    * @returns {boolean} false if a required option is still missing
@@ -215,7 +215,7 @@
     if (window.__myprintsyAtcGoCart) return true;
 
     window.__myprintsyAtcGoCart = true;
-    setNativeAtcLoading(true, 'Loading… 5s');
+    setNativeAtcLoading(true, 'Loading… 3s');
 
     let done = false;
     let baseline = '';
@@ -231,7 +231,7 @@
     // Customily render+add ~3–7s; plain PDP should be <2s. Ceiling avoids stuck Loading…
     const maxMs = customily ? 12000 : 8000;
 
-    let left = 5;
+    let left = 3;
     function tickCountdown() {
       if (done) return;
       if (left > 0) {
